@@ -63,6 +63,11 @@ body.open .stage{padding-right:min(440px,42vw)}
 .cartouche .rule{width:64px;height:1px;background:var(--sand-deep);margin:10px 0 8px;opacity:.8}
 .cartouche .range{font-size:clamp(11px,.95vw,13px);color:#4f5a53;letter-spacing:.08em;text-shadow:0 0 8px rgba(247,243,234,.95)}
 .cartouche .range span{display:block;line-height:1.55}
+/* colophon: the copyright line at bottom right, mirroring the title at top left; quiet, and never takes a click */
+.colophon{position:fixed;right:clamp(16px,3vw,40px);bottom:calc(clamp(10px,2.2vh,24px) + env(safe-area-inset-bottom,0px));
+  font-size:clamp(10px,.8vw,12px);letter-spacing:.08em;color:#4f5a53;pointer-events:none;z-index:3;
+  text-shadow:0 0 8px rgba(247,243,234,.95),0 0 3px rgba(247,243,234,.9)}
+.colophon small{font-size:inherit}
 .swipe{display:none;position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;letter-spacing:.12em;color:var(--ink-soft);pointer-events:none;z-index:2;animation:fadeout 1s 5s forwards}
 .swipe span{background:var(--tag);border:1px solid var(--tag-line);border-radius:999px;padding:5px 12px}
 @keyframes fadeout{to{opacity:0}}
@@ -155,6 +160,7 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
   .cartouche .rule{margin:8px 0 6px}
   .cartouche .range span{line-height:1.45}
   .swipe{display:block}
+  .colophon{left:0;right:0;text-align:center;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   .panel{top:auto;left:0;width:100%;height:72vh;border-left:0;border-top:1px solid rgba(184,155,114,.45);border-radius:14px 14px 0 0;transform:translateY(102%)}
   .panel-scroll{padding:26px 20px calc(40px + env(safe-area-inset-bottom,0px))}
   .p-zh{font-size:26px}
@@ -233,6 +239,8 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
 </div>
 
 <div class="swipe" aria-hidden="true"><span>← 左右滑動探索全島 →</span></div>
+
+<footer class="colophon"><small>© 2026 Percy Yu</small></footer>
 
 <aside class="panel" id="panel" aria-hidden="true" aria-labelledby="pZh">
   <button class="close" id="closeBtn" type="button" aria-label="關閉，回到全島地圖">×</button>
