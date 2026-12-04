@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:;">
+<title>The Meander</title>
+<style>
+/* Layout: the supplied island painting shown whole (never cropped or altered); a transparent SVG of nine hotspots and nine HTML place-name tags sit on top in relative coordinates; a side panel opens per region. */
+:root{
+  --paper:#efe9dc; --paper-2:#f6f1e6; --ink:#3d4640; --ink-soft:#6b736b; --ink-faint:#9aa096;
+  --sage:#9fb39a; --sage-deep:#6f8a6d; --sage-pale:#c9d5bf;
+  --mist:#a9bcc6; --mist-deep:#7f97a5; --mist-pale:#d6e0e3;
+  --sand:#d8c3a0; --sand-deep:#b89b72; --gold:#a4864f; --gold-soft:#e2d3a6;
+  --tag:rgba(247,243,234,.9); --tag-line:rgba(164,134,79,.45); --glow:rgba(255,249,232,.42);
+  /* margin colours sampled from the painting's own four edges, so a window of any shape is filled without cropping or altering the image */
+  --edge-t:linear-gradient(90deg,#acbdc7 6%,#c8d0cd 19%,#c3cdcd 31%,#b4c5c8 44%,#c4cece 56%,#c0c8c8 69%,#afbfc4 81%,#acbfc9 94%);
+  --edge-b:linear-gradient(90deg,#b8c3c4 6%,#ddd6cb 19%,#bfc5c0 31%,#799aa2 44%,#7d9da5 56%,#82a1a7 69%,#8fa7a9 81%,#a0b6b9 94%);
+  --edge-l:linear-gradient(180deg,#94b4cb 6%,#b3c9d5 19%,#91b3c5 31%,#7fa8bb 44%,#7da7b5 56%,#77a2b5 69%,#76a0b2 81%,#76a1b5 94%);
+  --edge-r:linear-gradient(180deg,#99b9cd 6%,#d3d7d8 19%,#93b3c2 31%,#84abbb 44%,#8fb0bb 56%,#87a9b4 69%,#88acb8 81%,#7ca5b3 94%);
+  /* above and below, the edge colours settle within 56px into one calm sky and one calm sea tone (averages of those edges), so no streaks run off the picture */
+  --fade-t:linear-gradient(to top,transparent,#b9c6ca 56px,#c3ced1);
+  --fade-b:linear-gradient(to bottom,transparent,#9fb2b4 56px,#8da4ab);
+  --serif:"Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Songti TC","PMingLiU",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased}
+body{overflow:hidden}
+button{font:inherit;color:inherit}
+
+/* ---------- stage: fit the whole painting, keep 1824:1026 (16:9) ---------- */
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--paper);overflow:hidden;transition:padding-right .5s ease;container-type:size}
+body.open .stage{padding-right:min(440px,42vw)}
+/* margins: the painting's own edge colours run on outward from each edge, so a window of any shape is filled without
+   cropping or altering the image. Container units place the four bands exactly against the painting, panel open or
+   closed; each band's inner end hides under the painting, so no seam shows. (Phones use .edges, which scrolls with it.) */
+.backdrop{position:fixed;inset:0;pointer-events:none;
+  --w:min(100cqw,calc(100cqh*16/9)); --h:min(calc(100cqw*9/16),100cqh);
+  --x:calc((100cqw - var(--w))/2); --y:calc((100cqh - var(--h))/2);
+  background:var(--fade-t) 0 0/100% var(--y) no-repeat,var(--fade-b) 0 100%/100% var(--y) no-repeat,
+    var(--edge-t) var(--x) 0/var(--w) 50% no-repeat,var(--edge-b) var(--x) 100%/var(--w) 50% no-repeat,
+    var(--edge-l) 0 var(--y)/50cqw var(--h) no-repeat,var(--edge-r) 50cqw var(--y)/calc(100% - 50cqw) var(--h) no-repeat,var(--paper)}
+.edges{display:none}
+.plate{position:relative;flex:none;aspect-ratio:1824/1026;width:min(100vw,calc(100vh*16/9));width:min(100cqw,calc(100cqh*16/9));container-type:inline-size}
+.plate img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+/* compass: placed in the painting's own coordinates (x 8, y 752, 401 wide of 1824 x 1026), so it scales with it;
+   above the hotspot layer, but only its drawn shapes (.c-hit) take clicks */
+.compass{position:absolute;left:.4386%;top:73.2943%;width:21.9846%;display:block;z-index:1;pointer-events:none;
+  -webkit-tap-highlight-color:transparent;transition:filter .3s}
+.plate .compass img{position:static;width:100%;height:auto}
+.compass svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.compass .c-hit{fill:transparent;pointer-events:all;cursor:pointer}
+.compass .c-line{fill:none}
+.compass text{font-family:var(--serif);font-style:italic;font-size:48px;letter-spacing:.02em;fill:#5b4a2c}
+.compass:hover,.compass:focus-visible{outline:none;filter:drop-shadow(0 0 7px rgba(255,246,220,.95))}
+.hotspots{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+/* ---------- title cartouche (sits on the painted clouds, top left) ---------- */
+.cartouche{position:fixed;top:calc(clamp(14px,3vh,32px) + env(safe-area-inset-top,0px));left:clamp(16px,3vw,40px);pointer-events:none;z-index:3}
+.cartouche h1{margin:0;font-weight:500;font-size:clamp(26px,3.4vw,46px);letter-spacing:.06em;color:#34433f;font-style:italic;text-shadow:0 0 14px rgba(247,243,234,.9),0 0 3px rgba(247,243,234,.9)}
+.cartouche .sub{margin-top:4px;font-size:clamp(13px,1.1vw,15px);font-style:italic;letter-spacing:.06em;color:#4f5a53;text-shadow:0 0 8px rgba(247,243,234,.95)}
+.cartouche .rule{width:64px;height:1px;background:var(--sand-deep);margin:10px 0 8px;opacity:.8}
+.cartouche .range{font-size:clamp(11px,.95vw,13px);color:#4f5a53;letter-spacing:.08em;text-shadow:0 0 8px rgba(247,243,234,.95)}
+.cartouche .range span{display:block;line-height:1.55}
+.swipe{display:none;position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;letter-spacing:.12em;color:var(--ink-soft);pointer-events:none;z-index:2;animation:fadeout 1s 5s forwards}
+.swipe span{background:var(--tag);border:1px solid var(--tag-line);border-radius:999px;padding:5px 12px}
+@keyframes fadeout{to{opacity:0}}
+
+/* ---------- hotspots: transparent until hovered, then a faint glow ---------- */
+.hit{fill:transparent;stroke:none;cursor:pointer}
+.glow{fill:var(--glow);filter:url(#soft);opacity:0;transition:opacity .35s ease;pointer-events:none}
+.glow.hot{opacity:1}
+.glow.active{opacity:.5}
+
+/* ---------- place-name tags (HTML, positioned in % of the painting) ---------- */
+.label{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:.28em .7em .32em;border:1px solid var(--tag-line);border-radius:4px;background:var(--tag);cursor:pointer;
+  font-size:clamp(13px,1.25cqw,21px);line-height:1.15;white-space:nowrap;box-shadow:0 1px 6px rgba(60,70,64,.10);
+  transition:border-color .3s,background-color .3s,box-shadow .3s}
+.label .en{font-style:italic;color:#34403b;letter-spacing:.02em}
+.label .n{font-size:.7em;color:#86703f;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.label.hot,.label.active{border-color:var(--gold);background:#fbf8f0;box-shadow:0 1px 10px rgba(164,134,79,.28)}
+.label:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* ---------- ambient motion: lake ripples, drifting mist, lighthouse light; kept very faint, never blocking clicks ---------- */
+.ambient{pointer-events:none}
+@keyframes ripple{0%{transform:scale(.4);opacity:0}25%{opacity:.42}100%{transform:scale(1.6);opacity:0}}
+.ripple{fill:none;stroke:#f2f7f7;stroke-width:1.7;opacity:0;filter:url(#wet);transform-box:fill-box;transform-origin:center;animation:ripple 7.5s ease-out infinite}
+.ripple.r2{animation-delay:2.5s}.ripple.r3{animation-delay:5s}
+@keyframes drift{0%,100%{transform:translateX(-22px)}50%{transform:translateX(22px)}}
+.mist{fill:#fbfbf8;opacity:.2;filter:url(#haze);animation:drift 30s ease-in-out infinite}
+.mist.m2{opacity:.17;animation-duration:38s;animation-delay:-11s}.mist.m3{opacity:.14;animation-duration:45s;animation-delay:-20s}
+.mist.m4{opacity:.16;animation-duration:52s;animation-delay:-30s}
+@keyframes beam{0%,100%{opacity:0}45%,55%{opacity:.22}}
+.beam{opacity:0;animation:beam 8s ease-in-out infinite}
+/* the painted kite sways: two layers show the painting's own kite pixels (image set by script) through feathered
+   mattes; nothing is redrawn, and at rest both layers sit on the painting (within a fraction of a pixel). Body + string turn about the
+   string's ground end, the ribbons also sway about the kite tip. Amplitudes stay within 2deg / 3deg (the mattes allow that much). */
+.kite{position:absolute;left:26.0965%;top:51.8519%;width:7.5658%;height:9.9415%;pointer-events:none;
+  transform-origin:70.2899% 91.1765%;animation:kite-drift 9.5s ease-in-out infinite}
+.kite span{position:absolute;inset:0;background:var(--art,none) 28.2325% 57.5758%/1321.7391% 1005.8824% no-repeat;
+  -webkit-mask:var(--m) 0 0/100% 100% no-repeat;mask:var(--m) 0 0/100% 100% no-repeat}
+.kite .k-tail{transform-origin:68.4783% 41.6667%;animation:kite-tail 6.8s ease-in-out infinite;
+  --m:url("data:image/png;base64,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")}
+.kite .k-body{--m:url("data:image/png;base64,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")}
+@keyframes kite-drift{0%,100%{transform:rotate(-1.4deg)}28%{transform:rotate(1.2deg)}52%{transform:rotate(-.5deg)}78%{transform:rotate(2deg)}}
+@keyframes kite-tail{0%,100%{transform:rotate(1.6deg)}24%{transform:rotate(-2.4deg)}55%{transform:rotate(3deg)}80%{transform:rotate(-1deg)}}
+/* reduced motion: everything stops; ripples and the light pulse rest invisible, the mist stays as a still haze,
+   the kite layers are removed so only the painting's own kite shows */
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.kite{display:none}}
+
+/* ---------- panel ---------- */
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,42vw);z-index:5;
+  background:linear-gradient(180deg,#f7f3ea 0%,#f2ecdf 100%);
+  border-left:1px solid rgba(184,155,114,.45);box-shadow:-18px 0 40px rgba(60,70,64,.12);
+  transform:translateX(102%);transition:transform .5s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column}
+body.open .panel{transform:none}
+.panel-scroll{overflow-y:auto;padding:34px 34px 48px;flex:1;scrollbar-width:thin;scrollbar-color:var(--sand) transparent}
+.close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid transparent;background:none;cursor:pointer;color:var(--ink-soft);font-size:22px;line-height:1}
+.close:hover,.close:focus-visible{border-color:rgba(184,155,114,.6);color:var(--ink);outline:none}
+.p-zh{font-size:30px;font-weight:500;font-style:italic;letter-spacing:.01em;line-height:1.2;margin:0;padding-right:36px;text-wrap:balance}
+.p-theme{margin:16px 0 0;font-size:13px;color:var(--ink-soft);letter-spacing:.08em}
+.p-theme span{display:inline-block;margin:0 6px 6px 0;padding:2px 10px;border:1px solid rgba(111,138,109,.35);border-radius:999px;background:rgba(201,213,191,.25)}
+.p-stat{display:flex;align-items:baseline;gap:10px;margin:22px 0 4px;padding-top:18px;border-top:1px solid rgba(184,155,114,.35)}
+.p-stat b{font-size:34px;font-weight:500;color:#7b6640}
+.p-stat .unit{font-size:14px;color:var(--ink-soft);letter-spacing:.08em}
+h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);margin:28px 0 10px}
+.p-body{font-size:15.5px;line-height:1.95;margin:0;color:#3f4943}
+/* re-balance lines so a paragraph never ends on one or two lone characters (browsers without support simply ignore it) */
+.p-body,.steps .ev,.open-q{text-wrap:pretty}
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps:before{content:"";position:absolute;left:5px;top:8px;bottom:8px;border-left:1px dashed var(--sand-deep);opacity:.6}
+.steps li{position:relative;padding:0 0 14px 24px}
+.steps li:before{content:"";position:absolute;left:0;top:7px;width:11px;height:11px;border-radius:50%;background:var(--paper-2);border:1.5px solid var(--gold)}
+.steps .meta{font-size:12.5px;color:var(--sand-deep);letter-spacing:.06em}
+.steps .meta b{color:#7b6640;font-weight:600;margin-right:6px}
+.steps .ev{font-size:14.5px;line-height:1.7;color:#3f4943}
+.open-q{margin:0;padding:14px 16px;border-left:2px solid var(--mist-deep);background:rgba(214,224,227,.35);font-size:15px;line-height:1.85;color:#45525a}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;padding:3px 8px;border-radius:6px;background:rgba(216,195,160,.22);color:#6d5b3c;letter-spacing:.03em;font-variant-numeric:tabular-nums;cursor:default}
+.chip.key{background:rgba(196,169,106,.42);color:#4f3f22;font-weight:600}
+
+/* ---------- mobile: painting keeps full height, scrolls sideways, never cropped ---------- */
+@media (max-width: 760px){
+  body.open .stage{padding-right:0}
+  .stage{justify-content:flex-start;padding-top:24px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;container-type:normal}
+  .stage::-webkit-scrollbar{display:none}
+  /* svh: the height with the browser bars showing, so the painting never slides up under the title */
+  .plate{height:min(64vh,600px);height:min(64svh,600px);width:auto}
+  .backdrop{display:none}
+  .edges{display:block;position:absolute;left:0;right:0;top:-50vh;bottom:-50vh;pointer-events:none;
+    background:var(--fade-t) top/100% 50vh no-repeat,var(--fade-b) bottom/100% 50vh no-repeat,
+      var(--edge-t) top/100% 50% no-repeat,var(--edge-b) bottom/100% 50% no-repeat}
+  .label{font-size:12px;padding:.22em .6em .26em}
+  .cartouche .rule{margin:8px 0 6px}
+  .cartouche .range span{line-height:1.45}
+  .swipe{display:block}
+  .panel{top:auto;left:0;width:100%;height:72vh;border-left:0;border-top:1px solid rgba(184,155,114,.45);border-radius:14px 14px 0 0;transform:translateY(102%)}
+  .panel-scroll{padding:26px 20px calc(40px + env(safe-area-inset-bottom,0px))}
+  .p-zh{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="plate" id="plate">
+    <div class="edges" aria-hidden="true"></div>
+    <img src="island-v2.webp" width="1824" height="1026" draggable="false" alt="The Meander 島嶼插畫：北方山頂的城堡、東北海岸的燈塔、中央湖泊與湖畔工作室、東邊河道上的石橋、南方碼頭與帆船、西南的風箏草地、西北的森林老屋，以及外海霧中的小島。">
+    <div class="kite" id="kite" aria-hidden="true"><span class="k-tail"></span><span class="k-body"></span></div>
+    <!-- the compass in the south-west sea (the owner's own illustration), linking to Self-awareness maps.
+         The svg shares the image's pixel space: the text follows the ribbon's front band, and only the compass and
+         ribbon shapes take clicks, so the transparent corners never cover the island's hotspots. -->
+    <a class="compass" href="https://claude.ai/artifact/Y7pbKMo4c8NbsoALU5jQXr" target="_blank" rel="noopener noreferrer" aria-label="Self-awareness maps">
+      <img src="compass.webp" width="1536" height="1024" draggable="false" alt="">
+      <svg viewBox="0 0 1536 1024" aria-hidden="true">
+        <path class="c-hit" d="M668 190a330 330 0 1 1 0 660a330 330 0 1 1 0-660ZM600 20h90v200h-90ZM380 860L560 785L1000 690L1130 690L1300 760L1400 830L1300 860L1100 870L1000 815L700 965L520 965L380 905Z"/>
+        <path id="ribbon-line" class="c-line" d="M560 922C724 936 847 805 1000 772"/>
+        <text><textPath href="#ribbon-line" startOffset="50%" text-anchor="middle">Self-awareness maps</textPath></text>
+      </svg>
+    </a>
+    <!-- transparent hotspots, in the painting's own pixel space (viewBox = 1824 x 1026), so they scale with it -->
+    <svg class="hotspots" id="map" viewBox="0 0 1824 1026" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+        <filter id="haze" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
+        <filter id="wet" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation=".8"/></filter>
+        <filter id="beamBlur" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+        <linearGradient id="beamG" x1="0" x2="1"><stop offset="0" stop-color="#fff8e2" stop-opacity=".95"/><stop offset="1" stop-color="#fff8e2" stop-opacity="0"/></linearGradient>
+      </defs>
+      <!-- ambient layer: rings spreading on open water below the sailboat, light pulsing along the painted beam,
+           haze drifting round the islet and over the painted valley fog below the Citadel -->
+      <g class="ambient">
+        <ellipse class="ripple" cx="870" cy="470" rx="30" ry="9"/>
+        <ellipse class="ripple r2" cx="836" cy="456" rx="24" ry="7"/>
+        <ellipse class="ripple r3" cx="912" cy="488" rx="27" ry="8"/>
+        <polygon class="beam" points="1406,142 1660,94 1660,190 1406,163" fill="url(#beamG)" filter="url(#beamBlur)"/>
+        <ellipse class="mist" cx="1400" cy="826" rx="150" ry="28"/>
+        <ellipse class="mist m2" cx="1530" cy="914" rx="170" ry="26"/>
+        <ellipse class="mist m3" cx="1584" cy="800" rx="120" ry="22"/>
+        <ellipse class="mist m4" cx="1160" cy="220" rx="120" ry="18"/>
+      </g>
+      <g id="glows"></g>
+      <path class="hit" data-id="play" d="M184 641 L204 521 L344 451 L474 461 L594 521 L704 561 L744 641 L704 761 L584 801 L404 811 L234 771 Z"/>
+      <path class="hit" data-id="memory" d="M294 301 L324 221 L474 171 L614 181 L714 231 L724 301 L604 336 L564 391 L444 411 L334 381 Z"/>
+      <path class="hit" data-id="intellect" d="M744 151 L804 61 L944 41 L1044 51 L1144 81 L1294 191 L1244 261 L1094 286 L944 271 L784 241 Z"/>
+      <path class="hit" data-id="lighthouse" d="M1334 111 L1444 106 L1504 201 L1534 301 L1474 331 L1324 331 L1304 241 Z"/>
+      <path class="hit" data-id="relation" d="M1154 441 L1244 421 L1324 331 L1474 331 L1544 421 L1564 521 L1474 601 L1264 606 L1184 541 Z"/>
+      <path class="hit" data-id="work" d="M734 691 L844 661 L1034 681 L1094 721 L1174 791 L1164 881 L1044 886 L844 871 L724 861 L704 781 Z"/>
+      <path class="hit" data-id="mist" d="M1269 881 A210 120 0 1 0 1689 881 A210 120 0 1 0 1269 881 Z"/>
+      <path class="hit" data-id="lake" d="M589 361 C644 343 744 337 844 339 C964 339 1084 333 1144 351 C1160 381 1144 413 1104 427 C1049 433 1006 441 986 457 L994 561 C944 581 844 581 784 571 C744 543 706 523 674 521 C626 517 594 483 589 441 Z"/>
+      <path class="hit" data-id="office" d="M986 437 L1130 441 L1142 547 L1014 567 L844 569 L838 519 L986 507 Z"/>
+    </svg>
+    <!-- place names: separate HTML elements, centred on points given in % of the painting -->
+    <button class="label" type="button" data-id="memory" style="left:22.70%;top:18.23%"><span class="en">The Remembering Woods</span><span class="n" data-count="memory"></span></button>
+    <button class="label" type="button" data-id="intellect" style="left:45.72%;top:4.00%"><span class="en">The Citadel</span><span class="n" data-count="intellect"></span></button>
+    <button class="label" type="button" data-id="lighthouse" style="left:86.84%;top:24.46%"><span class="en">The Lighthouse</span><span class="n" data-count="lighthouse"></span></button>
+    <button class="label" type="button" data-id="lake" style="left:40.24%;top:39.28%"><span class="en">The Lake</span><span class="n" data-count="lake"></span></button>
+    <button class="label" type="button" data-id="office" style="left:57.51%;top:41.03%"><span class="en">The Cartographer's Office</span><span class="n" data-count="office"></span></button>
+    <button class="label" type="button" data-id="relation" style="left:83.00%;top:61.01%"><span class="en">The Bridges</span><span class="n" data-count="relation"></span></button>
+    <button class="label" type="button" data-id="play" style="left:24.34%;top:65.20%"><span class="en">The Kite Meadow</span><span class="n" data-count="play"></span></button>
+    <button class="label" type="button" data-id="mist" style="left:80.81%;top:73.68%"><span class="en">The Unspoken Past</span><span class="n" data-count="mist"></span></button>
+    <button class="label" type="button" data-id="work" style="left:51.21%;top:89.28%"><span class="en">The Harbor</span><span class="n" data-count="work"></span></button>
+  </div>
+</div>
+
+<div class="cartouche">
+  <h1>The Meander</h1>
+  <div class="sub">Notes from the Inner Landscape</div>
+  <div class="rule"></div>
+  <div class="range" id="range"><span>Since 2025/03/05</span><span>75 sessions</span></div>
+</div>
+
+<div class="swipe" aria-hidden="true"><span>← 左右滑動探索全島 →</span></div>
+
+<aside class="panel" id="panel" aria-hidden="true" aria-labelledby="pZh">
+  <button class="close" id="closeBtn" type="button" aria-label="關閉，回到全島地圖">×</button>
+  <div class="panel-scroll" id="panelScroll">
+    <h2 class="p-zh" id="pZh"></h2>
+    <p class="p-theme" id="pTheme"></p>
+    <div class="p-stat"><b id="pCount"></b><span class="unit">次諮商涉及此地</span></div>
+    <h3>Shifts in the Terrain</h3>
+    <p class="p-body" id="pChange"></p>
+    <h3>Landmarks</h3>
+    <ol class="steps" id="pSteps"></ol>
+    <h3>Uncharted</h3>
+    <p class="open-q" id="pOpen"></p>
+    <h3 id="pNotesH">Field Notes</h3>
+    <div class="chips" id="pChips"></div>
+  </div>
+</aside>
+
+
+<script>
+"use strict";
+const DATES={1:"2025/03/05",2:"2025/03/12",3:"2025/03/19",4:"2025/03/27",5:"2025/04/02",6:"2025/04/09",7:"2025/04/16",8:"2025/04/23",9:"2025/05/03",10:"2025/05/08",11:"2025/05/15",12:"2025/05/22",13:"2025/05/28",14:"2025/06/04",15:"2025/06/11",16:"2025/06/18",17:"2025/07/02",18:"2025/07/09",19:"2025/07/16",20:"2025/07/24",21:"2025/07/30",22:"2025/08/06",23:"2025/08/13",24:"2025/08/20",25:"2025/08/27",26:"2025/09/03",27:"2025/09/10",28:"2025/09/17",29:"2025/10/15",30:"2025/10/22",31:"2025/10/30",32:"2025/11/12",33:"2025/11/19",34:"2025/12/03",35:"2025/12/10",36:"2025/12/17",37:"2025/12/24",38:"2026/01/07",39:"2026/01/14",40:"2026/01/21",41:"2026/01/28",42:"2026/02/04",43:"2026/02/11",44:"2026/02/25",45:"2026/03/11",46:"2026/03/18",47:"2026/03/25",48:"2026/03/30",49:"2026/04/08",50:"2026/05/06",51:"2026/05/13",52:"2026/05/20",53:"2026/05/27",54:"2026/06/03",55:"2026/06/10",56:"2026/06/17",57:"2026/06/25",58:"2026/07/08",59:"2026/07/14",60:"2026/07/22",61:"2026/08/05",62:"2026/08/12",63:"2026/08/19",64:"2026/08/25",65:"2026/09/02",66:"2026/09/09",67:"2026/09/16",68:"2026/09/23",69:"2026/10/07",70:"2026/10/14",71:"2026/10/28",72:"2026/11/04",73:"2026/11/12",74:"2026/11/18",75:"2026/11/25"};
+
+/* Provisional coding (Claude, from the topic index) — pending owner review. */
+const REGIONS=[
+ {id:"memory",zh:"記憶之境",en:"The Remembering Woods",theme:["父母","哀悼","代際創傷"],
+  change:"你談起父母的方式，逐漸多出各自的人生、愛的方式與侷限。看見母親在照護中展露的柔軟，也回到自己曾經得到與缺少的照顧；談起父親時，則重新辨認那些支持、親近與失去的重量。記憶開始容得下更多細節，儀式與善後之外，思念也在日常裡慢慢有了位置。",
+  open:"有些臨終記憶仍難以靠近，年底的沉重也還沒有單一答案。哪些來自想念，哪些與眼前的壓力、任務退去後的空白有關？當你回頭理解父母的人生，如何也替自己的失落與委屈留下位置，仍需要慢慢辨認。",
+  sessions:[2,3,8,10,11,13,15,16,18,20,24,25,26,27,28,30,34,35,36,37,39,40,41,42,43,44,45,46,50,53,54,56,57,58,71,74],
+  steps:[[10,"比較父母離世後不同的哀悼經驗，讓儀式、家庭關係與當時的負荷進入討論。"],[27,"回顧第一階段的探索，說出自己的敘事變豐富了，對自由也有了不同理解。"],[35,"回看母親的成長經驗，以及她接受照護時的模樣，重新思考她如何愛人、又如何被愛。"],[37,"在整理手機的日常片刻裡，與想念母親的悲傷相遇。"],[46,"用具體記憶描述父母不同的愛，也觸及自己對母親的負面感受與罪惡感。"],[74,"再次談起年底的重量，開始探索失去、工作壓力與家庭任務變化如何交織。"]]},
+ {id:"mist",zh:"迷霧之島",en:"The Unspoken Past",theme:["高中記憶","失去","未竟敘事"],
+  change:"你曾把事件說給心理師聽，後來又從高中小故事慢慢靠近。室友間的漫畫、珍奶、玩笑與想像過的未來，讓那段時間重新有了生活的細節。你也開始談起關係裡的歉疚與珍惜，讓當年的自己、那位同學與彼此的相處，多了一些可以被理解的面貌。",
+  open:"有些畫面仍難以靠近，有些關係也還沒有合身的語言。共同經歷、卻從未一起談過的沉默，留下了什麼？當你回頭看當年的自己，如何安放「是不是應該多做一些」的遺憾，也看見那時所知道、所能做到的限度，仍待探索。",
+  sessions:[19,50,52,53,58,59,60,61,65,73],
+  steps:[[19,"把高中室友離世的事件說給心理師聽，讓這段長期難以談論的經驗進入諮商。"],[52,"提出從高中小故事開始的方式，也發現即使尚未說出內容，靠近記憶已經很不容易。"],[59,"談起曾一起想像的未來，以及難以用友情排名說明的牽連；「彼此拿走一塊碎片」成為暫時貼近的比喻。"],[60,"回憶宿舍日常、彼此的玩笑與相處方式，讓高中生活逐漸有了更多細節。"],[61,"說明自己希望在安全的空間裡，把那些難以向別人談起的事情說過一遍，有人見證。"],[73,"說出當年的同伴共同經歷了事件，之後也繼續生活在一起，卻始終沒有一起談過。"]]},
+ {id:"lighthouse",zh:"燈塔",en:"The Lighthouse",theme:["長女","責任","照顧與界線"],
+  change:"你逐漸能承認，愛家人，也會有不想承擔的時候。從替妹妹準備一間「60 分的房間」，到縮短過年相聚的時間、婉拒下一次家庭旅行，你開始讓自己的意願改變安排。照顧的份量可以調整，你也可以在陪伴之中，保留自己的生活。",
+  open:"事情交出去後，你仍會擔心出錯，或走向與自己想像不同的結果。看著別人處理、盤算可能的後果、忍住介入的衝動，也在消耗心力。哪些風險確實需要回應，哪些差異可以容許？當你已經不再接管，如何讓心裡也慢慢卸下值班的狀態？",
+  sessions:[13,15,16,24,25,26,47,54,55,56,57,58,62,65,67,68,69,70,74,75],
+  steps:[[16,"說出長姊角色裡的委屈：比較早出生的你，也是一個小孩。"],[55,"辨認自己對「家裡的媽媽」與「燈塔」的抗拒，不願讓可靠成為無限承擔的理由。"],[58,"把房間準備停在 60 分，妹妹依然住得開心。一次具體的嘗試，讓「足夠好」有了真實經驗。"],[68,"縮短過年相聚的時間，婉拒郵輪邀約，開始選擇陪伴家人的份量。"],[69,"在工作中提出責任的「比例原則」，重新衡量主管應提供多少支持，將能力與義務分開。"],[75,"把除夕訂位留給妹妹處理，也看見：即使沒有接手，內心的不耐與疲憊仍然存在。"]]},
+ {id:"intellect",zh:"堡壘",en:"The Citadel",theme:["控制","權威","內在暴君"],
+  change:"你開始辨認，自己如何透過掌握局面、追求正確與持續進步，維持自主與秩序。回看成長經驗，你也看見可靠的師長與組織曾帶來支持，與權威合作仍能保有自己的判斷。近期，「內在暴君」讓那些嚴厲的催促與評判，有了可以被拿出來討論的名字。",
+  open:"你會追問外部要求的正當性，心裡的「應該」是否也能接受追問？效率與進步，何時是你的選擇，何時成為不能違背的命令？當你疲倦、需要幫助，或暫時看不見成果時，能否容許自己停留，而不立刻把這個狀態判成需要修正的問題？",
+  sessions:[1,2,3,4,8,9,12,14,17,18,19,22,27,29,31,33,39,43,44,48,49,51,53,65,69,72,74,75],
+  steps:[[1,"看見除了情緒衝擊本身，自己也很難接受無法維持掌控的狀態。"],[29,"辨認出某些難以開口的時刻，害怕的是說完之後，無法預測的感受。"],[33,"看見持續做「正確的事」，仍不一定知道何時已經足夠，並願意嘗試從感覺尋找答案。"],[72,"回看曾被師長、主管與組織支持的經驗，理解自己如何逐漸與世界建立有條件的信任。"],[74,"「一事無成是不應該的」浮上檯面，讓對進度的要求顯露出更深一層的內在規則。"],[75,"把近期辨認出的「暴君」帶進諮商，開始討論效率要求與頻繁動怒帶來的耗損。"]]},
+ {id:"relation",zh:"關係之境",en:"The Bridges",theme:["親密","信任","差異與修復"],
+  change:"在一段重要友情的和好裡，你重新看見長年累積的情分，也看見對方仍願意靠近。彼此的差異沒有全部消失，關係卻能重新流動。你開始為尚未理解、仍有落差的部分留些空間，也把彼此是否繼續投入，放進對關係的判斷裡。",
+  open:"當你把差異暫時放進括弧，哪些事情可以慢慢理解，哪些不滿需要讓對方知道？留下空間與獨自忍耐，有時看起來很像。你仍在辨認，什麼樣的回應會讓修復值得嘗試，以及何時調整距離、選擇離開，更符合自己的意願。",
+  sessions:[6,7,11,20,28,32,37,42,62,63,64,66,68,70,71,72,73],
+  steps:[[6,"回看過去的親密關係，同時保留受過的傷，以及曾經真實存在的快樂與支持。"],[32,"辨認自己如何在關係變得難以對話時默默淡出，並把美好的記憶留下。"],[42,"回看伴侶在失去與困難中的陪伴，理解信任與依靠如何在共同生活裡累積。"],[70,"注意到自己面對他人期待時的撤退反應，開始探索那些期待為何讓你感到受限。"],[71,"說出對「共享現實」的重視，也承認一段重要友情裡長期累積的耗損。"],[73,"在朋友持續示好後重新靠近，感覺自己能為差異留下更多空間：「括弧變大了。」"]]},
+ {id:"work",zh:"工作港灣",en:"The Harbor",theme:["工作","成就","生命力"],
+  change:"你開始把工作的獎賞與代價分開看，辨認創造、發揮能力的滿足，以及持續承接他人情緒的消耗。在一次熟悉的職場衝突裡，你發現自己已能較平靜地應對。隨著投資成為新興趣，注意力也有了其他去處，工作在生活裡的位置開始鬆動。",
+  open:"你仍在分辨，自己喜歡的是工作內容、做得好的自己，還是事情不斷發生的強度。那些讓你很有生命力的時刻，是否也適合長久生活？新的興趣正在打開另一片空間，但它會讓生活更寬，還是逐漸成為下一個必須全力以赴的戰場，仍待探索。",
+  sessions:[3,8,16,17,19,20,24,36,38,52,55,56,64,65,66,67,69],
+  steps:[[8,"從追求高薪與想停下來的矛盾，開始追問自己為何仍要不斷往前。"],[38,"辨認出獨自將構想寫成產品規格的滿足，也開始思考是否要繼續走向管理職。"],[65,"整理工作的獎賞與代價，讓喜歡、擅長與疲憊可以被分別理解。"],[66,"回看工作如何從生活的一部分，成為高度投入的場域，也說出高壓環境曾帶來的生命力。"],[67,"辨認主管角色的重要消耗：處理問題之前，往往還要預判、安撫與承接別人的情緒。"],[69,"面對成員再次公開發脾氣，察覺自己的情緒負荷下降；投資研究也開始吸引工作之外的投入。"]]},
+ {id:"play",zh:"遊樂之境",en:"The Kite Meadow",theme:["自由","創造","撒嬌","被照顧"],
+  change:"你把演唱會的興奮帶進諮商，也曾在一場輕鬆的談話後，沒有責備自己浪費時間。撒嬌、被照顧與一起玩，讓生活裡原有的輕盈被看見。後來，想表達與寫作的慾望重新出現，你開始為自己想說的話留下篇幅。",
+  open:"當想寫的念頭很快長出篇數與期限，原先的興致會如何改變？哪些目標讓你更想繼續，哪些開始讓你覺得必須交差？如果一篇文章還想慢慢修改，或今天只是想玩，能否讓興致有自己的節奏，而不急著決定它最後應該成為什麼？",
+  sessions:[1,3,12,25,27,28,31,38,42,64,67,68,74],
+  steps:[[25,"談起用假哭與撒嬌讓家人照顧自己的日常，心理師以「玩」理解這些互動。"],[27,"對自由的理解，從擁有選擇權，延伸到如何接受無法掌控的事。"],[31,"輕鬆聊演唱會後，沒有責備自己浪費時間，也問起生活能否不必總有產值。"],[64,"獨旅讓你確認自己的能力仍在，同時也看見，你親密生活中非常喜歡被照顧。"],[67,"心理師用「play」聯想你與伴侶的互動，讓自在來回、一起玩耍的關係進入討論。"],[74,"寫作的慾望重新出現，也很快長出年底篇數的目標；樂趣與產出要求同時浮現。"]]},
+ {id:"lake",zh:"中央湖泊",en:"The Lake",theme:["身體","情緒","容納能力"],
+  change:"你開始讓睡眠、疲憊與身體的不舒服進入諮商，也嘗試替模糊的感受找到更貼近的名字。悲傷曾在整理手機時自然浮現；情緒圖卡則幫助你辨認洩氣、挫折與煩躁。這些經驗讓內在的變化多了一些可以察覺、可以談論的線索，也讓探索何時需要停下，逐漸成為對話的一部分。",
+  open:"感受已經出現，語言卻常需要晚些才能跟上。還說不清楚時，如何先讓別人知道你有些難受、需要停一下，或暫時不想被追問？哪些感受想留在私人空間，哪些願意接受陪伴，以及希望對方如何靠近，仍需要由你慢慢辨認。",
+  sessions:[2,3,4,5,6,7,10,12,13,17,18,20,21,22,25,26,28,29,33,34,37,52,53,54,55,57,58,60,61,62,73,74,75],
+  steps:[[2,"對聲音的敏感與長期睡眠困擾進入討論，開始接觸「情緒容納之窗」的概念。"],[17,"說出回憶帶來的不安，並與心理師一起嘗試 grounding 練習。"],[21,"把原本認為可以自行消化的健康壓力帶進諮商，讓身體狀況也成為理解近況的一部分。"],[37,"一個人整理手機時自然落淚，之後也能平靜地談起那段悲傷。"],[60,"用情緒圖卡辨認洩氣、挫折與煩躁；當回憶變得難以繼續，與心理師停下探索。"],[73,"更清楚地說出：自己很容易被觸動，卻較少讓別人看見與自身痛苦有關的眼淚。"]]},
+ {id:"office",zh:"製圖所",en:"The Cartographer's Office",theme:["諮商關係","合作與探索"],
+  change:"你把未說出口的不同意、被冒犯與想離開的時刻，重新帶回諮商室。那些留在會後獨自整理的部分，開始成為兩人可以一起核對的材料。心理師也會回頭確認自己的帶領是否貼近你的需要；合作裡逐漸累積了提出分歧、修正理解，再繼續探索的經驗。",
+  open:"關係的溫度與治療的推進力如何兼顧？如何共同辨認正在醞釀的變化、需要調整的停滯，讓方向感與探索的餘地都能被保留，仍待磨合。",
+  sessions:[4,5,9,14,17,21,23,30,31,45,50,51,53,59,61,65,67,68,74,75],
+  steps:[[4,"交出事先整理的創傷事件年表，也說明自己重視結構，同時願意容許探索走向意料之外。"],[9,"把信任、界線與諮商方式攤開討論，共同協商如何回顧與調整合作。"],[30,"說出那些當場聽不懂、不同意，卻往往帶回家才慢慢整理的反應。"],[61,"把曾經想直接離開的經驗帶回房間，重新討論摩擦、探索負荷，以及希望被如何見證。"],[74,"約定交換彼此的年度觀察，讓回顧成為雙向對話。"],[75,"心理師主動對齊是否過度帶領；你也說明，準備方向與允許改道，可以同時存在。"]]}
+];
+const byId=Object.fromEntries(REGIONS.map(r=>[r.id,r]));
+const TOTAL=Object.keys(DATES).length;
+document.getElementById("range").innerHTML=`<span>Since ${DATES[1]}</span><span>${TOTAL} sessions</span>`;
+
+/* integrity checks: dedupe, range, footprints within list, coverage */
+REGIONS.forEach(r=>{
+  r.sessions=[...new Set(r.sessions)].filter(n=>n>=1&&n<=TOTAL).sort((a,b)=>a-b);
+  r.steps.forEach(([n])=>{ if(!r.sessions.includes(n)) console.warn("footprint not in list",r.id,n); });
+});
+
+/* labels and hotspots */
+const $=id=>document.getElementById(id);
+/* the kite layers show the painting itself: point them at the image the page already loaded (no second copy in the file) */
+const art=document.querySelector("#plate > img"), kite=$("kite");
+const lendArt=()=>{ if(art.naturalWidth) kite.style.setProperty("--art",`url("${art.currentSrc||art.src}")`); };
+art.complete?lendArt():art.addEventListener("load",lendArt,{once:true});
+document.querySelectorAll("[data-count]").forEach(t=>{ t.textContent=byId[t.dataset.count].sessions.length+" sessions"; });
+const hits=[...document.querySelectorAll(".hit")];
+const labels=[...document.querySelectorAll(".label")];
+const glowOf={};
+hits.forEach(h=>{ const g=h.cloneNode(); g.setAttribute("class","glow"); $("glows").appendChild(g); glowOf[h.dataset.id]=g; });
+labels.forEach(b=>{ const r=byId[b.dataset.id]; b.setAttribute("aria-label",`${r.en}, ${r.sessions.length} sessions`); });
+function hot(id,on){
+  glowOf[id].classList.toggle("hot",on);
+  labels.forEach(b=>{ if(b.dataset.id===id) b.classList.toggle("hot",on); });
+}
+[...hits,...labels].forEach(el=>{
+  el.addEventListener("mouseenter",()=>hot(el.dataset.id,true));
+  el.addEventListener("mouseleave",()=>hot(el.dataset.id,false));
+  el.addEventListener("click",e=>{ e.stopPropagation(); openRegion(el.dataset.id); });
+});
+labels.forEach(b=>{
+  b.addEventListener("focus",()=>{ if(b.matches(":focus-visible")) hot(b.dataset.id,true); });
+  b.addEventListener("blur",()=>hot(b.dataset.id,false));
+});
+
+/* panel */
+let current=null,lastFocus=null;
+function markActive(id){
+  labels.forEach(b=>b.classList.toggle("active",b.dataset.id===id));
+  Object.entries(glowOf).forEach(([k,g])=>g.classList.toggle("active",k===id));
+}
+function openRegion(id){
+  const r=byId[id]; if(!r) return;
+  if(!current) lastFocus=document.activeElement;
+  current=id;
+  $("pZh").textContent=r.en;
+  $("pTheme").innerHTML=r.theme.map(t=>`<span>${t}</span>`).join("");
+  $("pCount").textContent=r.sessions.length;
+  $("pNotesH").textContent=`Field Notes: ${r.sessions.length}`;
+  $("pChange").textContent=r.change;
+  $("pSteps").innerHTML=r.steps.map(([n,e])=>`<li><div class="meta"><b>#${n}</b>${DATES[n]}</div><div class="ev">${e}</div></li>`).join("");
+  $("pOpen").textContent=r.open;
+  const keys=new Set(r.steps.map(s=>s[0]));
+  $("pChips").innerHTML=r.sessions.map(n=>`<span class="chip${keys.has(n)?" key":""}" title="${DATES[n]}">#${n}</span>`).join("");
+  markActive(id);
+  document.body.classList.add("open"); $("panel").setAttribute("aria-hidden","false");
+  $("panelScroll").scrollTop=0;
+  $("closeBtn").focus({preventScroll:true});
+}
+function closePanel(){
+  document.body.classList.remove("open"); $("panel").setAttribute("aria-hidden","true");
+  markActive(null);
+  current=null; if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true});
+}
+$("closeBtn").addEventListener("click",closePanel);
+/* mobile: centre the wide painting on load */
+(function(){ const st=$("stage"); if(st.scrollWidth>st.clientWidth) st.scrollLeft=(st.scrollWidth-st.clientWidth)*0.5; })();
+$("stage").addEventListener("click",()=>{ if(current) closePanel(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&current) closePanel(); });
+</script>
+</body>
+</html>
