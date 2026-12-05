@@ -116,8 +116,11 @@ body.open .colophon{left:calc((100% - min(440px,42vw)) / 2)}
 .mist{fill:#fbfbf8;opacity:.2;filter:url(#haze);animation:drift 30s ease-in-out infinite}
 .mist.m2{opacity:.17;animation-duration:38s;animation-delay:-11s}.mist.m3{opacity:.14;animation-duration:45s;animation-delay:-20s}
 .mist.m4{opacity:.16;animation-duration:52s;animation-delay:-30s}
-@keyframes beam{0%,100%{opacity:0}45%,55%{opacity:.22}}
-.beam{opacity:0;animation:beam 8s ease-in-out infinite}
+/* the lighthouse light flickers softly: lamp and beam breathe together at uneven intervals, never going fully dark */
+@keyframes beam{0%,100%{opacity:.28}11%{opacity:.52}19%{opacity:.36}33%{opacity:.66}40%{opacity:.42}57%{opacity:.6}65%{opacity:.32}79%{opacity:.64}88%{opacity:.4}}
+@keyframes lamp{0%,100%{opacity:.35}11%{opacity:.75}19%{opacity:.5}33%{opacity:.9}40%{opacity:.6}57%{opacity:.82}65%{opacity:.42}79%{opacity:.86}88%{opacity:.55}}
+.beam{opacity:0;animation:beam 5.5s ease-in-out infinite}
+.lamp{opacity:0;animation:lamp 5.5s ease-in-out infinite}
 /* the painted kite sways: two layers show the painting's own kite pixels (image set by script) through feathered
    mattes; nothing is redrawn, and at rest both layers sit on the painting (within a fraction of a pixel). Body + string turn about the
    string's ground end, the ribbons also sway about the kite tip. Amplitudes stay within 2deg / 3deg (the mattes allow that much). */
@@ -215,14 +218,16 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
         <filter id="wet" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation=".8"/></filter>
         <filter id="beamBlur" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
         <linearGradient id="beamG" x1="0" x2="1"><stop offset="0" stop-color="#fff8e2" stop-opacity=".95"/><stop offset="1" stop-color="#fff8e2" stop-opacity="0"/></linearGradient>
+        <radialGradient id="lampG"><stop offset="0" stop-color="#fffaf0" stop-opacity=".95"/><stop offset=".45" stop-color="#fff3cf" stop-opacity=".55"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></radialGradient>
       </defs>
-      <!-- ambient layer: rings spreading on open water below the sailboat, light pulsing along the painted beam,
+      <!-- ambient layer: rings spreading on open water below the sailboat, light flickering softly at the lamp and along the painted beam,
            haze drifting round the islet and over the painted valley fog below the Citadel -->
       <g class="ambient">
         <ellipse class="ripple" cx="870" cy="470" rx="30" ry="9"/>
         <ellipse class="ripple r2" cx="836" cy="456" rx="24" ry="7"/>
         <ellipse class="ripple r3" cx="912" cy="488" rx="27" ry="8"/>
         <polygon class="beam" points="1406,142 1660,94 1660,190 1406,163" fill="url(#beamG)" filter="url(#beamBlur)"/>
+        <circle class="lamp" cx="1395" cy="149" r="22" fill="url(#lampG)"/>
         <ellipse class="mist" cx="1400" cy="826" rx="150" ry="28"/>
         <ellipse class="mist m2" cx="1530" cy="914" rx="170" ry="26"/>
         <ellipse class="mist m3" cx="1584" cy="800" rx="120" ry="22"/>
