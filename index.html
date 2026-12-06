@@ -160,6 +160,24 @@ body.open .colophon{left:calc((100% - min(440px,42vw)) / 2)}
 @keyframes boat-bob-lake{0%,100%{transform:translateY(0)}50%{transform:translateY(1.9737%)}}
 @keyframes boat-rock-lake{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 /* end of the sailboats */
+/* The Kite Meadow's animals (drawn for the site, over the painting): the cat breathes slowly in its sleep and now and then sways its tail; the schnauzer
+   runs back and forth on the grass along the fence, turning at each end, legs switching between a stretched and a
+   gathered stride. With reduced motion the cat lies still and the dog stands at the left end of its run. */
+@keyframes cat-breath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,1.06)}}
+.cat-breath{transform-box:fill-box;transform-origin:50% 100%;animation:cat-breath 4.2s ease-in-out infinite}
+@keyframes cat-tail{0%,58%,100%{transform:rotate(0)}12%{transform:rotate(16deg)}24%{transform:rotate(-7deg)}36%{transform:rotate(12deg)}
+  47%{transform:rotate(-3deg)}}
+.cat-tail{transform-origin:-6.4px 1.9px;animation:cat-tail 5.5s ease-in-out infinite}
+@keyframes dog-run{0%,100%{transform:translate(506px,612px)}22%{transform:translate(585px,609px)}46%{transform:translate(664px,607px)}
+  50%{transform:translate(668px,610px)}72%{transform:translate(590px,614px)}96%{transform:translate(510px,614px)}}
+@keyframes dog-face{0%{transform:scaleX(1)}48%{transform:scaleX(-1)}98%{transform:scaleX(1)}}
+@keyframes dog-bob{0%,100%{transform:translateY(0) scale(.95)}50%{transform:translateY(-.8px) scale(.95)}}
+@keyframes stride{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+.dog-run{transform:translate(506px,612px);animation:dog-run 12s linear infinite}
+.dog-face{animation:dog-face 12s step-end infinite}
+.dog-bob{animation:dog-bob .34s ease-in-out infinite}
+.legs-a{opacity:0;animation:stride .34s step-end infinite}
+.legs-b{animation:stride .34s step-end -.17s infinite}
 /* reduced motion: everything stops; ripples and the light pulse rest invisible, the mist stays as a still haze,
    the kite and boat layers are removed so only the painting's own kite and boats show */
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.kite,.boat{display:none}}
@@ -248,6 +266,7 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
         <filter id="beamBlur" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
         <linearGradient id="beamG" x1="0" x2="1"><stop offset="0" stop-color="#fff8e2" stop-opacity=".95"/><stop offset="1" stop-color="#fff8e2" stop-opacity="0"/></linearGradient>
         <image id="fogTex" href="fog.webp" x="925" y="700" width="1100" height="340" preserveAspectRatio="none"/>
+        <filter id="critter" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".22"/></filter>
         <radialGradient id="fogFade"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
         <mask id="fogMask" maskUnits="userSpaceOnUse" x="1100" y="690" width="750" height="360"><ellipse cx="1475" cy="868" rx="350" ry="160" fill="url(#fogFade)"/></mask>
         <radialGradient id="fogG"><stop offset="0" stop-color="#fbfbf8" stop-opacity="1"/><stop offset=".55" stop-color="#fbfbf8" stop-opacity=".55"/><stop offset="1" stop-color="#fbfbf8" stop-opacity="0"/></radialGradient>
@@ -267,6 +286,43 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
           <g transform="translate(2950 1736) scale(-1 -1)"><use class="fog-b" href="#fogTex"/></g>
         </g>
         <ellipse class="mist m4" cx="1160" cy="220" rx="120" ry="18"/>
+        <!-- The Kite Meadow's animals, drawn for the site on top of the painting (the painting is not changed):
+             a white cat curled up asleep on the grass by the fence, and a salt-and-pepper schnauzer running back and forth
+             along the fence, below the kite's ribbons -->
+        <g class="cat" transform="translate(463 605) scale(1.35)" filter="url(#critter)">
+          <ellipse cx="-1.5" cy="2.9" rx="10.5" ry="2.3" fill="#3c4a22" fill-opacity=".34"/>
+          <g class="cat-tail">
+            <path d="M-6.4 1.9 Q-10.4 3.4 -12.4 1.9 Q-13.6 .8 -12.6 -.6" fill="none" stroke="#8f8472" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M-6.4 1.9 Q-10.4 3.4 -12.4 1.9 Q-13.6 .8 -12.6 -.6" fill="none" stroke="#f6f3ec" stroke-width="1.55" stroke-linecap="round"/>
+          </g>
+          <g class="cat-breath">
+            <path d="M-7.6 .6 Q-7.9 -4.6 -2 -5.5 Q4.6 -6.1 6.9 -2.2 Q8.2 1.3 5 2.6 L-5 2.8 Q-7.4 2.4 -7.6 .6Z" fill="#fbf9f4" stroke="#8f8472" stroke-width=".45"/>
+            <path d="M-7.3 .9 Q-3 2.3 5.7 2.1 Q4.7 2.9 3.6 2.8 L-5 2.9 Q-7 2.5 -7.3 .9Z" fill="#dcd8cc"/>
+            <path d="M-4.6 -4.8 Q-1 -5.6 2.4 -4.9" fill="none" stroke="#ece7dd" stroke-width=".7"/>
+            <path d="M2.9 -1.4 L3.5 -4.3 L5 -2.1Z M5.1 -2.2 L6.7 -4.1 L7 -1.5Z" fill="#fbf9f4" stroke="#8f8472" stroke-width=".38" stroke-linejoin="round"/>
+            <path d="M3.5 -3.4 L4.3 -2.2 L3.6 -2.1Z M6.3 -3.2 L6.6 -1.9 L6 -2Z" fill="#e8aea4"/>
+            <ellipse cx="5" cy=".1" rx="2.6" ry="2.2" fill="#fcfaf6" stroke="#8f8472" stroke-width=".38"/>
+            <path d="M3.9 .1 Q4.4 .6 4.9 .1 M5.5 .1 Q6 .6 6.5 .1" fill="none" stroke="#5e574c" stroke-width=".32" stroke-linecap="round"/>
+            <circle cx="5.2" cy="1" r=".3" fill="#d58f89"/>
+          </g>
+        </g>
+        <g class="dog-run" filter="url(#critter)">
+          <ellipse cx="0" cy=".3" rx="7.2" ry="1.5" fill="#3c4a22" fill-opacity=".28"/>
+          <g class="dog-face"><g class="dog-bob" transform="scale(.95)">
+            <path class="legs-a" d="M4 -4.6 L7.8 -1.3 L8.6 -1.8 L5.4 -5.1Z M-5.4 -4.7 L-9.2 -1.7 L-8.5 -1 L-4.2 -4.3Z" fill="#c9cac4" stroke="#5d605f" stroke-width=".3"/>
+            <path class="legs-b" d="M3.6 -4.6 L2.5 -.4 L3.5 -.3 L4.9 -4.5Z M-5 -4.6 L-3.3 -.5 L-2.4 -.8 L-3.9 -4.7Z M5 -4.5 L5.9 -.6 L6.8 -.8 L6.1 -4.6Z" fill="#c9cac4" stroke="#5d605f" stroke-width=".3"/>
+            <path d="M-6.4 -8.8 L-8.1 -11.6 L-7 -12 L-5.6 -9.3Z" fill="#55585a" stroke="#4a4c4a" stroke-width=".3"/>
+            <path d="M-7 -7.4 Q-7.5 -9.6 -5 -9.7 L3.6 -9.9 Q6 -9.7 6.1 -7.3 L5.7 -4.7 Q4.6 -3.7 3 -4 L-5 -4.1 Q-7 -4.3 -7 -6Z" fill="#787b7c" stroke="#4a4c4a" stroke-width=".35"/>
+            <path d="M-6.6 -8.6 Q-6.6 -9.6 -5 -9.6 L3.6 -9.8 Q5.4 -9.7 5.8 -8.4 Q2 -7.4 -6.6 -8.6Z" fill="#505356"/>
+            <path d="M3.2 -4.2 Q5.3 -4.4 5.8 -6.8 L5 -5 Q4 -4.6 3.2 -4.2Z M-4.4 -4.2 L2.6 -4.1" fill="#d6d6d0" stroke="#d6d6d0" stroke-width=".5"/>
+            <path d="M4.3 -9.2 L4.8 -12.7 Q5.4 -13.7 6.9 -13.5 L9.7 -12.3 Q10.9 -11.7 11.3 -10.6 L11.1 -9.6 Z" fill="#6c6f70" stroke="#4a4c4a" stroke-width=".35"/>
+            <path d="M5.1 -13.3 L6.2 -15.2 L7.5 -13.4Z" fill="#46494b" stroke="#4a4c4a" stroke-width=".3" stroke-linejoin="round"/>
+            <path d="M8.6 -10.3 Q11.5 -10.5 11.4 -9.3 Q11.1 -7.5 9.4 -7.6 Q8.3 -8.3 8.6 -10.3Z" fill="#dcdcd6" stroke="#8d8f8c" stroke-width=".25"/>
+            <path d="M7.4 -12.5 L9.8 -11.8" stroke="#e2e2dc" stroke-width=".75" stroke-linecap="round"/>
+            <circle cx="8.3" cy="-11.5" r=".38" fill="#1f2021"/>
+            <circle cx="11.3" cy="-10.5" r=".55" fill="#1f2021"/>
+          </g></g>
+        </g>
       </g>
       <g id="glows"></g>
       <path class="hit" data-id="play" d="M184 641 L204 521 L344 451 L474 461 L594 521 L704 561 L744 641 L704 761 L584 801 L404 811 L234 771 Z"/>
