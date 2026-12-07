@@ -44,17 +44,16 @@ body{overflow:hidden}
 button{font:inherit;color:inherit}
 
 /* ---------- stage: fit the whole painting, keep 1824:1026 (16:9) ---------- */
-.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--paper);overflow:hidden;container-type:size}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--paper);overflow:hidden;overflow:clip;container-type:size}
 /* margins: the painting's own edge colours run on outward from each edge, so a window of any shape is filled without
-   cropping or altering the image. Container units place the four bands exactly against the painting, panel open or
-   closed; each band's inner end hides under the painting, so no seam shows. (Phones use .edges, which scrolls with it.) */
-.backdrop{position:fixed;inset:0;pointer-events:none;
-  --w:min(100cqw,calc(100cqh*16/9)); --h:min(calc(100cqw*9/16),100cqh);
-  --x:calc((100cqw - var(--w))/2); --y:calc((100cqh - var(--h))/2);
-  background:var(--fade-t) 0 0/100% var(--y) no-repeat,var(--fade-b) 0 100%/100% var(--y) no-repeat,
-    var(--edge-t) var(--x) 0/var(--w) 50% no-repeat,var(--edge-b) var(--x) 100%/var(--w) 50% no-repeat,
-    var(--edge-l) 0 var(--y)/50cqw var(--h) no-repeat,var(--edge-r) 50cqw var(--y)/calc(100% - 50cqw) var(--h) no-repeat,var(--paper)}
-.edges{display:none}
+   cropping or altering the image. .edges draws them inside the plate, so they move with the painting while the camera
+   glides and always meet its edges exactly; the window's own margin (--my above and below) sets where the sky and sea
+   settle, as before. Each band's inner end hides under the painting, so no seam shows. (Phones size them below.) */
+.edges{position:absolute;left:-50vw;right:-50vw;top:-50vh;bottom:-50vh;pointer-events:none;
+  --ph:calc(100cqw*1026/1824); --my:max(0px,calc((100vh - var(--ph))/2));
+  background:var(--fade-t) 0 calc(50vh - var(--my))/100% var(--my) no-repeat,var(--fade-b) 0 calc(50vh + var(--ph))/100% var(--my) no-repeat,
+    var(--edge-t) 50vw 0/100cqw 50vh no-repeat,var(--edge-b) 50vw calc(50vh + var(--ph))/100cqw 50vh no-repeat,
+    var(--edge-l) 0 50vh/50vw var(--ph) no-repeat,var(--edge-r) calc(50vw + 100cqw) 50vh/50vw var(--ph) no-repeat,var(--paper)}
 .plate{position:relative;flex:none;aspect-ratio:1824/1026;width:min(100vw,calc(100vh*16/9));width:min(100cqw,calc(100cqh*16/9));container-type:inline-size}
 /* the camera: opening a place glides the painting (a little closer) so that place sits in the middle of the free space,
    left of the panel (on phones, the strip above it); closing glides back to the whole island. Set by src/app.js.
@@ -331,8 +330,10 @@ body.open .cartouche,body.open .colophon{opacity:0}
 .panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,42vw);z-index:5;
   background:linear-gradient(180deg,#f7f3ea 0%,#f2ecdf 100%);
   border-left:1px solid rgba(184,155,114,.45);box-shadow:-18px 0 40px rgba(60,70,64,.12);
-  transform:translateX(102%);transition:transform .5s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column}
-body.open .panel{transform:none}
+  transform:translateX(102%);transition:transform .9s cubic-bezier(.45,0,.2,1);display:flex;flex-direction:column}
+/* opening, the panel slides in quickly, ahead of the painting's glide; closing, it leaves at the glide's own pace, so it
+   keeps covering the space the painting is still gliding back into and the margins behind never show */
+body.open .panel{transform:none;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .panel-scroll{overflow-y:auto;padding:34px 34px 48px;flex:1;scrollbar-width:thin;scrollbar-color:var(--sand) transparent}
 .close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid transparent;background:none;cursor:pointer;color:var(--ink-soft);font-size:22px;line-height:1}
 .close:hover,.close:focus-visible{border-color:rgba(184,155,114,.6);color:var(--ink);outline:none}
@@ -364,7 +365,6 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
   .stage::-webkit-scrollbar{display:none}
   /* svh: the height with the browser bars showing, so the painting never slides up under the title */
   .plate{height:min(64vh,600px);height:min(64svh,600px);width:auto}
-  .backdrop{display:none}
   .edges{display:block;position:absolute;left:0;right:0;top:-50vh;bottom:-50vh;pointer-events:none;
     background:var(--fade-t) top/100% 50vh no-repeat,var(--fade-b) bottom/100% 50vh no-repeat,
       var(--edge-t) top/100% 50% no-repeat,var(--edge-b) bottom/100% 50% no-repeat}
@@ -382,7 +382,6 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
 <body>
 
 <div class="stage" id="stage">
-  <div class="backdrop" aria-hidden="true"></div>
   <div class="plate" id="plate">
     <div class="edges" aria-hidden="true"></div>
     <img src="island-v2.webp" width="1824" height="1026" draggable="false" alt="The Meander 島嶼插畫：北方山頂的城堡、東北海岸的燈塔、中央湖泊與湖畔工作室、東邊河道上的石橋、南方碼頭與帆船、西南的風箏草地、西北的森林老屋，以及外海霧中的小島。">
@@ -698,7 +697,7 @@ function closePanel(){
 
 /* the camera: the painting glides, a little closer, so the open place sits in the middle of the free space (left of the
    panel; on phones, the strip above it), always covering that space; closing glides back */
-const plate=$("plate"),stage=$("stage"),narrow=matchMedia("(max-width: 760px)");
+const plate=$("plate"),stage=$("stage"),narrow=matchMedia("(max-width: 760px)"),GAP=40;
 function frame(id){
   if(!id){ plate.style.transform=""; return; }
   const W=stage.clientWidth,H=stage.clientHeight,pw=plate.offsetWidth,ph=plate.offsetHeight,panel=$("panel");
@@ -706,13 +705,15 @@ function frame(id){
   const fw=narrow.matches?W:W-panel.offsetWidth,fh=narrow.matches?H-panel.offsetHeight:H;
   const bb=hits.find(h=>h.dataset.id===id).getBBox(),k=pw/1824,cx=(bb.x+bb.width/2)*k,cy=(bb.y+bb.height/2)*k;
   const s=Math.min(2.2,Math.max(1.25,fw/pw,fh/ph));
-  const tx=Math.min(-x0,Math.max(fw-x0-s*pw,fw/2-x0-s*cx)),ty=Math.min(-y0,Math.max(fh-y0-s*ph,fh/2-y0-s*cy));
+  /* the painting reaches GAP px in under the panel, so the panel, leaving at the glide's pace, never uncovers margin */
+  const gw=narrow.matches?0:GAP,gh=narrow.matches?GAP:0;
+  const tx=Math.min(-x0,Math.max(fw+gw-x0-s*pw,fw/2-x0-s*cx)),ty=Math.min(-y0,Math.max(fh+gh-y0-s*ph,fh/2-y0-s*cy));
   plate.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
 }
 addEventListener("resize",()=>{ if(current) frame(current); });
 $("closeBtn").addEventListener("click",closePanel);
 /* mobile: centre the wide painting on load */
-(function(){ const st=$("stage"); if(st.scrollWidth>st.clientWidth) st.scrollLeft=(st.scrollWidth-st.clientWidth)*0.5; })();
+(function(){ const st=$("stage"); if(narrow.matches&&st.scrollWidth>st.clientWidth) st.scrollLeft=(st.scrollWidth-st.clientWidth)*0.5; })();
 $("stage").addEventListener("click",()=>{ if(current) closePanel(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&current) closePanel(); });
 </script>
