@@ -44,8 +44,7 @@ body{overflow:hidden}
 button{font:inherit;color:inherit}
 
 /* ---------- stage: fit the whole painting, keep 1824:1026 (16:9) ---------- */
-.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--paper);overflow:hidden;transition:padding-right .5s ease;container-type:size}
-body.open .stage{padding-right:min(440px,42vw)}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--paper);overflow:hidden;container-type:size}
 /* margins: the painting's own edge colours run on outward from each edge, so a window of any shape is filled without
    cropping or altering the image. Container units place the four bands exactly against the painting, panel open or
    closed; each band's inner end hides under the painting, so no seam shows. (Phones use .edges, which scrolls with it.) */
@@ -57,6 +56,12 @@ body.open .stage{padding-right:min(440px,42vw)}
     var(--edge-l) 0 var(--y)/50cqw var(--h) no-repeat,var(--edge-r) 50cqw var(--y)/calc(100% - 50cqw) var(--h) no-repeat,var(--paper)}
 .edges{display:none}
 .plate{position:relative;flex:none;aspect-ratio:1824/1026;width:min(100vw,calc(100vh*16/9));width:min(100cqw,calc(100cqh*16/9));container-type:inline-size}
+/* the camera: opening a place glides the painting (a little closer) so that place sits in the middle of the free space,
+   left of the panel (on phones, the strip above it); closing glides back to the whole island. Set by src/app.js.
+   The title and the copyright line fade meanwhile, so no place name slides beneath them. */
+.plate{transform-origin:0 0;transition:transform .9s cubic-bezier(.45,0,.2,1)}
+.cartouche{transition:opacity .4s ease}
+body.open .cartouche,body.open .colophon{opacity:0}
 .plate img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 /* compass: placed in the painting's own coordinates (x 8, y 752, 401 wide of 1824 x 1026), so it scales with it;
    above the hotspot layer, but only its drawn shapes (.c-hit) take clicks */
@@ -77,17 +82,16 @@ body.open .stage{padding-right:min(440px,42vw)}
 .cartouche .rule{width:64px;height:1px;background:var(--sand-deep);margin:10px 0 8px;opacity:.8}
 .cartouche .range{font-size:clamp(11px,.95vw,13px);color:#4f5a53;letter-spacing:.08em;text-shadow:0 0 8px rgba(247,243,234,.95)}
 .cartouche .range span{display:block;line-height:1.55}
-/* colophon: the copyright line, centred at the bottom; while the panel is open it stays centred under the map,
-   moving with it. Quiet, and never takes a click */
+/* colophon: the copyright line, centred at the bottom; it steps aside (fades) while a panel is open, since the painting
+   then glides beneath it. Quiet, and never takes a click */
 .colophon{position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap;
   bottom:calc(clamp(10px,2.2vh,24px) + env(safe-area-inset-bottom,0px));
-  font-size:clamp(12px,.95vw,14px);letter-spacing:.08em;color:#4f5a53;pointer-events:none;z-index:3;transition:left .5s ease;
+  font-size:clamp(12px,.95vw,14px);letter-spacing:.08em;color:#4f5a53;pointer-events:none;z-index:3;transition:opacity .4s ease;
   text-shadow:0 0 8px rgba(247,243,234,.95),0 0 3px rgba(247,243,234,.9)}
 .colophon small{font-size:inherit}
-body.open .colophon{left:calc((100% - min(440px,42vw)) / 2)}
 /* on short wide screens (a phone held sideways) the centre would meet The Harbor's label, so the line takes the
    bottom right corner instead */
-@media (min-width: 761px) and (max-height: 540px){.colophon,body.open .colophon{left:auto;right:clamp(16px,3vw,40px);transform:none}}
+@media (min-width: 761px) and (max-height: 540px){.colophon{left:auto;right:clamp(16px,3vw,40px);transform:none}}
 .swipe{display:none;position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;letter-spacing:.12em;color:var(--ink-soft);pointer-events:none;z-index:2;animation:fadeout 1s 5s forwards}
 .swipe span{background:var(--tag);border:1px solid var(--tag-line);border-radius:999px;padding:5px 12px}
 @keyframes fadeout{to{opacity:0}}
@@ -356,7 +360,6 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
 
 /* ---------- mobile: painting keeps full height, scrolls sideways, never cropped ---------- */
 @media (max-width: 760px){
-  body.open .stage{padding-right:0}
   .stage{justify-content:flex-start;padding-top:24px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;container-type:normal}
   .stage::-webkit-scrollbar{display:none}
   /* svh: the height with the browser bars showing, so the painting never slides up under the title */
@@ -370,7 +373,6 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
   .cartouche .range span{line-height:1.45}
   .swipe{display:block}
   .colophon{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
-  body.open .colophon{left:50%}
   .panel{top:auto;left:0;width:100%;height:72vh;border-left:0;border-top:1px solid rgba(184,155,114,.45);border-radius:14px 14px 0 0;transform:translateY(102%)}
   .panel-scroll{padding:26px 20px calc(40px + env(safe-area-inset-bottom,0px))}
   .p-zh{font-size:26px}
@@ -552,7 +554,7 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
   <div class="range" id="range"><span>Since 2025/03/05</span><span>75 sessions</span></div>
 </div>
 
-<div class="swipe" aria-hidden="true"><span>← 左右滑動探索全島 →</span></div>
+<div class="swipe" aria-hidden="true"><span>← Swipe to explore the island →</span></div>
 
 <footer class="colophon"><small>© 2026 Percy Yu</small></footer>
 
@@ -561,7 +563,7 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
   <div class="panel-scroll" id="panelScroll">
     <h2 class="p-zh" id="pZh"></h2>
     <p class="p-theme" id="pTheme"></p>
-    <div class="p-stat"><b id="pCount"></b><span class="unit">次諮商涉及此地</span></div>
+    <div class="p-stat"><b id="pCount"></b> <span class="unit">sessions passed through here</span></div>
     <h3>Shifts in the Terrain</h3>
     <p class="p-body" id="pChange"></p>
     <h3>Landmarks</h3>
@@ -685,12 +687,29 @@ function openRegion(id){
   document.body.classList.add("open"); $("panel").setAttribute("aria-hidden","false");
   $("panelScroll").scrollTop=0;
   $("closeBtn").focus({preventScroll:true});
+  frame(id);
 }
 function closePanel(){
   document.body.classList.remove("open"); $("panel").setAttribute("aria-hidden","true");
   markActive(null);
-  current=null; if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true});
+  current=null; frame(null);
+  if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true});
 }
+
+/* the camera: the painting glides, a little closer, so the open place sits in the middle of the free space (left of the
+   panel; on phones, the strip above it), always covering that space; closing glides back */
+const plate=$("plate"),stage=$("stage"),narrow=matchMedia("(max-width: 760px)");
+function frame(id){
+  if(!id){ plate.style.transform=""; return; }
+  const W=stage.clientWidth,H=stage.clientHeight,pw=plate.offsetWidth,ph=plate.offsetHeight,panel=$("panel");
+  const x0=plate.offsetLeft-stage.scrollLeft,y0=plate.offsetTop-stage.scrollTop;
+  const fw=narrow.matches?W:W-panel.offsetWidth,fh=narrow.matches?H-panel.offsetHeight:H;
+  const bb=hits.find(h=>h.dataset.id===id).getBBox(),k=pw/1824,cx=(bb.x+bb.width/2)*k,cy=(bb.y+bb.height/2)*k;
+  const s=Math.min(2.2,Math.max(1.25,fw/pw,fh/ph));
+  const tx=Math.min(-x0,Math.max(fw-x0-s*pw,fw/2-x0-s*cx)),ty=Math.min(-y0,Math.max(fh-y0-s*ph,fh/2-y0-s*cy));
+  plate.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
+}
+addEventListener("resize",()=>{ if(current) frame(current); });
 $("closeBtn").addEventListener("click",closePanel);
 /* mobile: centre the wide painting on load */
 (function(){ const st=$("stage"); if(st.scrollWidth>st.clientWidth) st.scrollLeft=(st.scrollWidth-st.clientWidth)*0.5; })();
