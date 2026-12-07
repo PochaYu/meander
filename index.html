@@ -160,6 +160,28 @@ body.open .colophon{left:calc((100% - min(440px,42vw)) / 2)}
 @keyframes boat-bob-lake{0%,100%{transform:translateY(0)}50%{transform:translateY(1.9737%)}}
 @keyframes boat-rock-lake{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 /* end of the sailboats */
+/* The Remembering Woods (drawn for the site, over the painting): a thin wisp of smoke rises from the cottage's right
+   chimney and leans with the breeze; now and then a blossom petal drifts down from the pink tree and a golden leaf from
+   the yellow tree on the left, fluttering, and fades on the grass (at most a few at a time). The smoke stays below the
+   label. With reduced motion there is no smoke and nothing falls. */
+@keyframes smoke{0%{transform:translate(0,0) scale(.45);opacity:0}10%{opacity:.95}45%{transform:translate(3px,-9px) scale(1.15);opacity:.75}
+  100%{transform:translate(9px,-21px) scale(1.9);opacity:0}}
+.smoke{opacity:0;transform-box:fill-box;transform-origin:center;animation:smoke 7s linear infinite}
+.smoke.s1{animation-delay:-1.4s}.smoke.s2{animation-delay:-2.8s}.smoke.s3{animation-delay:-4.2s}.smoke.s4{animation-delay:-5.6s}
+@keyframes drop-a{0%{transform:translate(0,0);opacity:0}5%,55%{opacity:1}60%,100%{transform:translate(10px,34px);opacity:0}}
+@keyframes drop-b{0%{transform:translate(0,0);opacity:0}5%,55%{opacity:1}60%,100%{transform:translate(6px,28px);opacity:0}}
+@keyframes drop-c{0%{transform:translate(0,0);opacity:0}5%,55%{opacity:1}60%,100%{transform:translate(13px,38px);opacity:0}}
+@keyframes drop-leaf{0%{transform:translate(0,0);opacity:0}4%,40%{opacity:1}44%,100%{transform:translate(6px,28px);opacity:0}}
+@keyframes sway{0%{transform:translateX(-1.5px)}100%{transform:translateX(1.5px)}}
+@keyframes sway-wide{0%{transform:translateX(-2.5px)}100%{transform:translateX(2.5px)}}
+@keyframes flutter{0%{transform:rotate(0) scaleY(1)}25%{transform:rotate(45deg) scaleY(.35)}50%{transform:rotate(90deg) scaleY(1)}
+  75%{transform:rotate(135deg) scaleY(.35)}100%{transform:rotate(180deg) scaleY(1)}}
+.drop{opacity:0;animation:drop-a 15s linear infinite}
+.drop.b{animation-name:drop-b}.drop.c{animation-name:drop-c}.drop.leaf{animation-name:drop-leaf}
+.sway{animation:sway 3s ease-in-out infinite alternate}
+.sway.wide{animation-name:sway-wide}
+.flutter{transform-box:fill-box;transform-origin:center;animation:flutter 2s linear infinite}
+.flutter.rev{animation-direction:reverse}
 /* The Kite Meadow's animals (drawn for the site, over the painting): the cat breathes slowly in its sleep and now and then
    sways its tail; the schnauzer runs along the fence, stops to sniff the grass and sits for a while (its round below),
    wagging its tail whenever it stands or sits. Running, its legs switch between a stretched and a gathered stride.
@@ -357,6 +379,7 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
         <mask id="fogMask" maskUnits="userSpaceOnUse" x="1100" y="690" width="750" height="360"><ellipse cx="1475" cy="868" rx="350" ry="160" fill="url(#fogFade)"/></mask>
         <radialGradient id="fogG"><stop offset="0" stop-color="#fbfbf8" stop-opacity="1"/><stop offset=".55" stop-color="#fbfbf8" stop-opacity=".55"/><stop offset="1" stop-color="#fbfbf8" stop-opacity="0"/></radialGradient>
         <radialGradient id="lampG"><stop offset="0" stop-color="#fffaf0" stop-opacity=".95"/><stop offset=".45" stop-color="#fff3cf" stop-opacity=".55"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></radialGradient>
+        <radialGradient id="smokeG"><stop offset="0" stop-color="#f4f2ee" stop-opacity=".95"/><stop offset=".5" stop-color="#ebe8e2" stop-opacity=".6"/><stop offset="1" stop-color="#e8e4dc" stop-opacity="0"/></radialGradient>
       </defs>
       <!-- ambient layer: rings spreading on open water below the lake's sailboat, light flickering softly at the lamp and along the
            painted beam, fog streaming round the islet, haze drifting over the painted valley fog below the Citadel -->
@@ -372,9 +395,24 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
           <g transform="translate(2950 1736) scale(-1 -1)"><use class="fog-b" href="#fogTex"/></g>
         </g>
         <ellipse class="mist m4" cx="1160" cy="220" rx="120" ry="18"/>
+        <!-- The Remembering Woods, drawn for the site on top of the painting (the painting is not changed): smoke from
+             the cottage's right chimney, blossom petals falling from the pink tree and golden leaves from the yellow tree -->
+        <g class="woods">
+          <g transform="translate(523 252)"><circle class="smoke" r="4.2" fill="url(#smokeG)"/><circle class="smoke s1" r="4.2" fill="url(#smokeG)"/><circle class="smoke s2" r="4.2" fill="url(#smokeG)"/><circle class="smoke s3" r="4.2" fill="url(#smokeG)"/><circle class="smoke s4" r="4.2" fill="url(#smokeG)"/></g>
+          <g transform="translate(596 313)"><g class="drop a" style="animation-duration:15s;animation-delay:-1s"><g class="sway" style="animation-duration:2.8s"><ellipse class="flutter" style="animation-duration:2s" rx="1.8" ry="1.1" fill="#f6c9d4" stroke="#c4798e" stroke-width=".3"/></g></g></g>
+          <g transform="translate(612 319)"><g class="drop b" style="animation-duration:17s;animation-delay:-6s"><g class="sway" style="animation-duration:3.2s"><ellipse class="flutter rev" style="animation-duration:2.4s" rx="1.8" ry="1.1" fill="#f6c9d4" stroke="#c4798e" stroke-width=".3"/></g></g></g>
+          <g transform="translate(633 316)"><g class="drop c" style="animation-duration:16s;animation-delay:-11s"><g class="sway" style="animation-duration:2.6s"><ellipse class="flutter" style="animation-duration:1.8s" rx="1.8" ry="1.1" fill="#f6c9d4" stroke="#c4798e" stroke-width=".3"/></g></g></g>
+          <g transform="translate(648 309)"><g class="drop a" style="animation-duration:18s;animation-delay:-4s"><g class="sway" style="animation-duration:3.4s"><ellipse class="flutter rev" style="animation-duration:2.2s" rx="1.8" ry="1.1" fill="#f6c9d4" stroke="#c4798e" stroke-width=".3"/></g></g></g>
+          <g transform="translate(662 317)"><g class="drop b" style="animation-duration:14s;animation-delay:-9s"><g class="sway" style="animation-duration:3s"><ellipse class="flutter" style="animation-duration:2s" rx="1.8" ry="1.1" fill="#f6c9d4" stroke="#c4798e" stroke-width=".3"/></g></g></g>
+          <g transform="translate(585 304)"><g class="drop c" style="animation-duration:19s;animation-delay:-14s"><g class="sway" style="animation-duration:2.9s"><ellipse class="flutter rev" style="animation-duration:2.6s" rx="1.8" ry="1.1" fill="#f6c9d4" stroke="#c4798e" stroke-width=".3"/></g></g></g>
+          <g transform="translate(622 312)"><g class="drop a" style="animation-duration:16.5s;animation-delay:-13s"><g class="sway" style="animation-duration:3.1s"><ellipse class="flutter" style="animation-duration:2.1s" rx="1.8" ry="1.1" fill="#f6c9d4" stroke="#c4798e" stroke-width=".3"/></g></g></g>
+          <g transform="translate(574 312)"><g class="drop b" style="animation-duration:15.5s;animation-delay:-3.5s"><g class="sway" style="animation-duration:2.7s"><ellipse class="flutter rev" style="animation-duration:2.3s" rx="1.8" ry="1.1" fill="#f6c9d4" stroke="#c4798e" stroke-width=".3"/></g></g></g>
+          <g transform="translate(352 318)"><g class="drop leaf" style="animation-duration:24s;animation-delay:-3s"><g class="sway wide" style="animation-duration:4s"><path class="flutter" style="animation-duration:3.2s" d="M-2.2 0 Q0 -1.5 2.2 0 Q0 1.5 -2.2 0Z" fill="#eaa236" stroke="#94591a" stroke-width=".3"/></g></g></g>
+          <g transform="translate(377 324)"><g class="drop leaf" style="animation-duration:27s;animation-delay:-15s"><g class="sway wide" style="animation-duration:4.6s"><path class="flutter rev" style="animation-duration:3.6s" d="M-2.2 0 Q0 -1.5 2.2 0 Q0 1.5 -2.2 0Z" fill="#eaa236" stroke="#94591a" stroke-width=".3"/></g></g></g>
+        </g>
         <!-- The Kite Meadow's animals, drawn for the site on top of the painting (the painting is not changed):
-             a white cat curled up asleep on the grass by the fence, and a salt-and-pepper schnauzer running back and forth
-             along the fence, below the kite's ribbons -->
+             a white cat curled up asleep on the grass by the fence, and a salt-and-pepper schnauzer that runs along the
+             fence below the kite's ribbons, stops to sniff the grass and sits facing the cat -->
         <g class="cat" transform="translate(463 605) scale(1.35)" filter="url(#critter)">
           <ellipse cx="-1.5" cy="2.9" rx="10.5" ry="2.3" fill="#3c4a22" fill-opacity=".34"/>
           <g class="cat-tail">
