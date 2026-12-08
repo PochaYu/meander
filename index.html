@@ -66,8 +66,7 @@ body.open .cartouche,body.open .colophon{opacity:0}
    above the hotspot layer, but only its drawn shapes (.c-hit) take clicks */
 .compass{position:absolute;left:.4386%;top:73.2943%;width:21.9846%;display:block;z-index:1;pointer-events:none;
   -webkit-tap-highlight-color:transparent;transition:filter .3s}
-.plate .compass img{position:static;width:100%;height:auto}
-.compass svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.compass svg{display:block;width:100%;height:auto;aspect-ratio:3/2;overflow:visible}
 .compass .c-hit{fill:transparent;pointer-events:all;cursor:pointer}
 .compass .c-line{fill:none}
 .compass text{font-family:var(--serif);font-style:italic;font-size:48px;letter-spacing:.02em;fill:#5b4a2c}
@@ -392,11 +391,25 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
     <div class="flag" id="flag-small" aria-hidden="true"><span style="clip-path:inset(0 79.3478% 0 0%)"></span><span style="clip-path:inset(0 76.087% 0 20.6522%);animation:flag-small-10 1.9s ease-in-out -1.829s infinite"></span><span style="clip-path:inset(0 72.8261% 0 23.913%);animation:flag-small-15 1.9s ease-in-out -1.781s infinite"></span><span style="clip-path:inset(0 69.5652% 0 27.1739%);animation:flag-small-25 1.9s ease-in-out -1.734s infinite"></span><span style="clip-path:inset(0 66.3043% 0 30.4348%);animation:flag-small-30 1.9s ease-in-out -1.686s infinite"></span><span style="clip-path:inset(0 63.0435% 0 33.6957%);animation:flag-small-40 1.9s ease-in-out -1.639s infinite"></span><span style="clip-path:inset(0 59.7826% 0 36.9565%);animation:flag-small-45 1.9s ease-in-out -1.591s infinite"></span><span style="clip-path:inset(0 56.5217% 0 40.2174%);animation:flag-small-50 1.9s ease-in-out -1.544s infinite"></span><span style="clip-path:inset(0 53.2609% 0 43.4783%);animation:flag-small-60 1.9s ease-in-out -1.496s infinite"></span><span style="clip-path:inset(0 50% 0 46.7391%);animation:flag-small-65 1.9s ease-in-out -1.449s infinite"></span><span style="clip-path:inset(0 46.7391% 0 50%);animation:flag-small-75 1.9s ease-in-out -1.401s infinite"></span><span style="clip-path:inset(0 43.4783% 0 53.2609%);animation:flag-small-80 1.9s ease-in-out -1.354s infinite"></span><span style="clip-path:inset(0 40.2174% 0 56.5217%);animation:flag-small-85 1.9s ease-in-out -1.306s infinite"></span><span style="clip-path:inset(0 36.9565% 0 59.7826%);animation:flag-small-95 1.9s ease-in-out -1.259s infinite"></span><span style="clip-path:inset(0 33.6957% 0 63.0435%);animation:flag-small-100 1.9s ease-in-out -1.211s infinite"></span><span style="clip-path:inset(0 30.4348% 0 66.3043%);animation:flag-small-105 1.9s ease-in-out -1.164s infinite"></span><span style="clip-path:inset(0 27.1739% 0 69.5652%);animation:flag-small-115 1.9s ease-in-out -1.116s infinite"></span><span style="clip-path:inset(0 23.913% 0 72.8261%);animation:flag-small-120 1.9s ease-in-out -1.069s infinite"></span><span style="clip-path:inset(0 20.6522% 0 76.087%);animation:flag-small-120 1.9s ease-in-out -1.021s infinite"></span><span style="clip-path:inset(0 17.3913% 0 79.3478%);animation:flag-small-120 1.9s ease-in-out -0.974s infinite"></span><span style="clip-path:inset(0 14.1304% 0 82.6087%);animation:flag-small-120 1.9s ease-in-out -0.926s infinite"></span><span style="clip-path:inset(0 10.8696% 0 85.8696%);animation:flag-small-120 1.9s ease-in-out -0.879s infinite"></span><span style="clip-path:inset(0 7.6087% 0 89.1304%);animation:flag-small-120 1.9s ease-in-out -0.831s infinite"></span><span style="clip-path:inset(0 4.3478% 0 92.3913%);animation:flag-small-120 1.9s ease-in-out -0.784s infinite"></span><span style="clip-path:inset(0 1.087% 0 95.6522%);animation:flag-small-120 1.9s ease-in-out -0.736s infinite"></span><span style="clip-path:inset(0 0% 0 98.913%);animation:flag-small-120 1.9s ease-in-out -0.705s infinite"></span></div>
     <!-- the compass in the south-west sea (the owner's own illustration), linking to Self-awareness maps.
          The svg shares the image's pixel space: the text follows the ribbon's front band, and only the compass and
-         ribbon shapes take clicks, so the transparent corners never cover the island's hotspots. -->
+         ribbon shapes take clicks, so the transparent corners never cover the island's hotspots.
+         The one image file (left as it is) is shown in two layers, cut along the ribbon's drawn outline: the ribbon at
+         its own size, and behind it the rest (the compass, its ring and laurels) at 70%, scaled about a point low on
+         the ribbon (550, 960), so the compass sits a little smaller on the same ribbon (owner's request, 2026/12/08).
+         That point lies left of the curl at the ribbon's left end, so every cut edge of the smaller layer falls
+         behind the ribbon and none shows. -->
     <a class="compass" href="https://pochayu.github.io/self-awareness-maps/" target="_blank" rel="noopener noreferrer" aria-label="Self-awareness maps">
-      <img src="compass.webp" width="1536" height="1024" draggable="false" alt="">
       <svg viewBox="0 0 1536 1024" aria-hidden="true">
-        <path class="c-hit" d="M668 190a330 330 0 1 1 0 660a330 330 0 1 1 0-660ZM600 20h90v200h-90ZM380 860L560 785L1000 690L1130 690L1300 760L1400 830L1300 860L1100 870L1000 815L700 965L520 965L380 905Z"/>
+        <defs>
+          <image id="compass-art" href="compass.webp" width="1536" height="1024"/>
+          <clipPath id="compass-ribbon"><path d="M369.5 851 374 836 378 834 386 825.5 398 814.9 414 803.5 438 788.9 454 783.3 460 782 462 779.5 466 779.3 472 776.9 478 776.1 486 773.1 494 771.5 498 771.5 500 770 520 768 540 769 550 770.6 557.5 772.8 562.5 775.6 566 780 569 785 575 805 576 846 578 849.5 582 849.1 590 846.5 618 844.5 636 841.1 642 838.7 654 836.3 664 832.9 680 828.9 696 822.9 704 820.9 730 809.7 740 803.7 748 800.7 774 787.9 778 785.1 810 768.3 816 764.1 822 762.3 828 758.3 856 744.7 872 735.7 882 732.3 912 717.1 926 711.5 936 708.1 942 706.9 958 700.5 984 693.1 994 692.5 1008 687.5 1012 687.5 1022 685.5 1032 685.5 1038 683.5 1048 682.5 1068 681.5 1082 676 1100 668 1160 668 1300 698 1432 790 1432 1030 355 1030 355 880 362 860Z"/></clipPath>
+          <clipPath id="compass-rest"><path clip-rule="evenodd" d="M-10-10H1546V1034H-10ZM369.5 851 374 836 378 834 386 825.5 398 814.9 414 803.5 438 788.9 454 783.3 460 782 462 779.5 466 779.3 472 776.9 478 776.1 486 773.1 494 771.5 498 771.5 500 770 520 768 540 769 550 770.6 557.5 772.8 562.5 775.6 566 780 569 785 575 805 576 846 578 849.5 582 849.1 590 846.5 618 844.5 636 841.1 642 838.7 654 836.3 664 832.9 680 828.9 696 822.9 704 820.9 730 809.7 740 803.7 748 800.7 774 787.9 778 785.1 810 768.3 816 764.1 822 762.3 828 758.3 856 744.7 872 735.7 882 732.3 912 717.1 926 711.5 936 708.1 942 706.9 958 700.5 984 693.1 994 692.5 1008 687.5 1012 687.5 1022 685.5 1032 685.5 1038 683.5 1048 682.5 1068 681.5 1082 676 1100 668 1160 668 1300 698 1432 790 1432 1030 355 1030 355 880 362 860Z"/></clipPath>
+        </defs>
+        <g transform="matrix(.7 0 0 .7 165 288)">
+          <use href="#compass-art" clip-path="url(#compass-rest)"/>
+          <path class="c-hit" d="M668 190a330 330 0 1 1 0 660a330 330 0 1 1 0-660ZM600 20h90v200h-90Z"/>
+        </g>
+        <use href="#compass-art" clip-path="url(#compass-ribbon)"/>
+        <path class="c-hit" d="M380 860L560 785L1000 690L1130 690L1300 760L1400 830L1300 860L1100 870L1000 815L700 965L520 965L380 905Z"/>
         <path id="ribbon-line" class="c-line" d="M560 922C724 936 847 805 1000 772"/>
         <text><textPath href="#ribbon-line" startOffset="50%" text-anchor="middle">Self-awareness maps</textPath></text>
       </svg>
