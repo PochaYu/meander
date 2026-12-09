@@ -321,6 +321,14 @@ body.open .cartouche,body.open .colophon{opacity:0}
 @keyframes flag-small-115{0%,100%{transform:translateY(-5%)}50%{transform:translateY(5%)}}
 @keyframes flag-small-120{0%,100%{transform:translateY(-5.2174%)}50%{transform:translateY(5.2174%)}}
 /* end of the flags */
+/* the compass dial sways a little inside its rim (the image's own pixels, turned about the knob), swings for a moment when a
+   mouse arrives or the link gets keyboard focus (script), and a soft glint crosses the glass now and then */
+.compass .c-sway{animation:c-sway 11s ease-in-out infinite}
+.compass .c-swing.swing{animation:c-swing 3.2s ease-in-out}
+.compass .c-glint{transform:translateX(-560px);animation:c-glint 13s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes c-sway{0%,100%{transform:rotate(-2deg)}22%{transform:rotate(1.8deg)}48%{transform:rotate(-.8deg)}73%{transform:rotate(2.4deg)}}
+@keyframes c-swing{0%,100%{transform:rotate(0)}12%{transform:rotate(9deg)}30%{transform:rotate(-6.5deg)}47%{transform:rotate(4.2deg)}63%{transform:rotate(-2.6deg)}77%{transform:rotate(1.4deg)}89%{transform:rotate(-.6deg)}}
+@keyframes c-glint{0%,60%{transform:translateX(-560px)}78%,100%{transform:translateX(560px)}}
 /* reduced motion: everything stops; ripples and the light pulse rest invisible, the mist stays as a still haze,
    the kite, boat and flag layers are removed so only the painting's own kite, boats and flags show */
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.kite,.boat,.flag{display:none}}
@@ -402,10 +410,21 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
         <defs>
           <image id="compass-art" href="compass.webp" width="1536" height="1024"/>
           <clipPath id="compass-ribbon"><path d="M369.5 851 374 836 378 834 386 825.5 398 814.9 414 803.5 438 788.9 454 783.3 460 782 462 779.5 466 779.3 472 776.9 478 776.1 486 773.1 494 771.5 498 771.5 500 770 520 768 540 769 550 770.6 557.5 772.8 562.5 775.6 566 780 569 785 575 805 576 846 578 849.5 582 849.1 590 846.5 618 844.5 636 841.1 642 838.7 654 836.3 664 832.9 680 828.9 696 822.9 704 820.9 730 809.7 740 803.7 748 800.7 774 787.9 778 785.1 810 768.3 816 764.1 822 762.3 828 758.3 856 744.7 872 735.7 882 732.3 912 717.1 926 711.5 936 708.1 942 706.9 958 700.5 984 693.1 994 692.5 1008 687.5 1012 687.5 1022 685.5 1032 685.5 1038 683.5 1048 682.5 1068 681.5 1082 676 1100 668 1160 668 1300 698 1432 790 1432 1030 355 1030 355 880 362 860Z"/></clipPath>
+          <radialGradient id="compass-fade" gradientUnits="userSpaceOnUse" cx="670" cy="521" r="274"><stop offset=".956" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+          <mask id="compass-dial" maskUnits="userSpaceOnUse" x="390" y="241" width="560" height="560"><circle cx="670" cy="521" r="274" fill="url(#compass-fade)"/></mask>
+          <linearGradient id="compass-glint"><stop offset="0" stop-color="#fffaf0" stop-opacity="0"/><stop offset=".3" stop-color="#fffaf0" stop-opacity=".22"/><stop offset=".42" stop-color="#fffaf0" stop-opacity=".5"/><stop offset=".5" stop-color="#fffaf0" stop-opacity=".22"/><stop offset=".6" stop-color="#fffaf0" stop-opacity=".1"/><stop offset=".7" stop-color="#fffaf0" stop-opacity=".38"/><stop offset=".76" stop-color="#fffaf0" stop-opacity=".08"/><stop offset="1" stop-color="#fffaf0" stop-opacity="0"/></linearGradient>
           <clipPath id="compass-rest"><path clip-rule="evenodd" d="M-10-10H1546V1034H-10ZM369.5 851 374 836 378 834 386 825.5 398 814.9 414 803.5 438 788.9 454 783.3 460 782 462 779.5 466 779.3 472 776.9 478 776.1 486 773.1 494 771.5 498 771.5 500 770 520 768 540 769 550 770.6 557.5 772.8 562.5 775.6 566 780 569 785 575 805 576 846 578 849.5 582 849.1 590 846.5 618 844.5 636 841.1 642 838.7 654 836.3 664 832.9 680 828.9 696 822.9 704 820.9 730 809.7 740 803.7 748 800.7 774 787.9 778 785.1 810 768.3 816 764.1 822 762.3 828 758.3 856 744.7 872 735.7 882 732.3 912 717.1 926 711.5 936 708.1 942 706.9 958 700.5 984 693.1 994 692.5 1008 687.5 1012 687.5 1022 685.5 1032 685.5 1038 683.5 1048 682.5 1068 681.5 1082 676 1100 668 1160 668 1300 698 1432 790 1432 1030 355 1030 355 880 362 860Z"/></clipPath>
         </defs>
         <g transform="matrix(.7 0 0 .7 165 288)">
           <use href="#compass-art" clip-path="url(#compass-rest)"/>
+          <!-- the dial: the same image again, only the face inside the gold rim (a disc about the knob, (670, 521), feathered
+               from r 262 to 274, where only the round lines run), turned a little by CSS; the rim, ring and laurels stay put.
+               At rest it sits exactly on the layer below. -->
+          <g transform="translate(670 521)"><g class="c-sway"><g class="c-swing">
+            <g transform="translate(-670 -521)" mask="url(#compass-dial)"><use href="#compass-art"/></g>
+          </g></g></g>
+          <!-- a soft glint crossing the glass now and then (drawn here, on top of the face; the image is untouched) -->
+          <g mask="url(#compass-dial)"><g transform="rotate(28 670 521)"><rect class="c-glint" x="570" y="221" width="200" height="600" fill="url(#compass-glint)"/></g></g>
           <path class="c-hit" d="M668 190a330 330 0 1 1 0 660a330 330 0 1 1 0-660ZM600 20h90v200h-90Z"/>
         </g>
         <use href="#compass-art" clip-path="url(#compass-ribbon)"/>
@@ -724,6 +743,11 @@ function frame(id){
   plate.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
 }
 addEventListener("resize",()=>{ if(current) frame(current); });
+/* the compass dial swings for a moment when a mouse arrives or keyboard focus lands on the link (touch taps just open it) */
+const compass=document.querySelector("a.compass"),swing=compass.querySelector(".c-swing"),nudge=()=>swing.classList.add("swing");
+compass.addEventListener("pointerenter",e=>{ if(e.pointerType==="mouse") nudge(); });
+compass.addEventListener("focus",()=>{ if(compass.matches(":focus-visible")) nudge(); });
+swing.addEventListener("animationend",e=>{ if(e.animationName==="c-swing") swing.classList.remove("swing"); });
 $("closeBtn").addEventListener("click",closePanel);
 /* mobile: centre the wide painting on load */
 (function(){ const st=$("stage"); if(narrow.matches&&st.scrollWidth>st.clientWidth) st.scrollLeft=(st.scrollWidth-st.clientWidth)*0.5; })();
