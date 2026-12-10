@@ -220,14 +220,14 @@ body.open .cartouche,body.open .colophon{opacity:0}
 .bird.b1 path{animation-duration:.27s}.bird.b2 path{animation-duration:.21s}
 /* end of the bell tower's birds */
 /* The Kite Meadow's animals (drawn for the site, over the painting): the cat breathes slowly in its sleep and now and then
-   sways its tail; the schnauzer runs along the fence, stops to sniff the grass and sits for a while (its round below),
-   wagging its tail whenever it stands or sits. Running, its legs switch between a stretched and a gathered stride.
+   flicks the tip of its tail; the schnauzer runs along the fence, stops to sniff the grass and sits for a while (its round
+   below), wagging its tail whenever it stands or sits. Running, its legs switch between a stretched and a gathered stride.
    With reduced motion the cat lies still and the dog sits by the fence, facing the cat. */
 @keyframes cat-breath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,1.06)}}
 .cat-breath{transform-box:fill-box;transform-origin:50% 100%;animation:cat-breath 4.2s ease-in-out infinite}
-@keyframes cat-tail{0%,58%,100%{transform:rotate(0)}12%{transform:rotate(16deg)}24%{transform:rotate(-7deg)}36%{transform:rotate(12deg)}
-  47%{transform:rotate(-3deg)}}
-.cat-tail{transform-origin:-6.4px 1.9px;animation:cat-tail 5.5s ease-in-out infinite}
+@keyframes cat-tail{0%,62%,100%{transform:rotate(0)}10%{transform:rotate(-24deg)}22%{transform:rotate(5deg)}34%{transform:rotate(-15deg)}
+  46%{transform:rotate(0)}}
+.cat-tail{transform-origin:.6px 3.1px;animation:cat-tail 7s ease-in-out infinite}
 @keyframes dog-wag{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(22deg)}20%,40%{transform:rotate(-10deg)}}
 @keyframes dog-bob{0%,100%{transform:translateY(0) scale(.95)}50%{transform:translateY(-.8px) scale(.95)}}
 @keyframes stride{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
@@ -507,24 +507,60 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
           <g transform="translate(-1 3)"><g class="bird b2"><path d="M-2.8 .75 Q-1.4 -1.15 0 .4 Q1.4 -1.15 2.8 .75" fill="none" stroke="#2f2c29" stroke-width=".65" stroke-linecap="round"/></g></g>
         </g>
         <!-- The Kite Meadow's animals, drawn for the site on top of the painting (the painting is not changed):
-             a white cat curled up asleep on the grass by the fence, and a salt-and-pepper schnauzer that runs along the
-             fence below the kite's ribbons, stops to sniff the grass and sits facing the cat -->
-        <g class="cat" transform="translate(463 605) scale(1.35)" filter="url(#critter)">
-          <ellipse cx="-1.5" cy="2.9" rx="10.5" ry="2.3" fill="#3c4a22" fill-opacity=".34"/>
-          <g class="cat-tail">
-            <path d="M-6.4 1.9 Q-10.4 3.4 -12.4 1.9 Q-13.6 .8 -12.6 -.6" fill="none" stroke="#8f8472" stroke-width="2.3" stroke-linecap="round"/>
-            <path d="M-6.4 1.9 Q-10.4 3.4 -12.4 1.9 Q-13.6 .8 -12.6 -.6" fill="none" stroke="#f6f3ec" stroke-width="1.55" stroke-linecap="round"/>
-          </g>
+             a little white cat curled up asleep on the grass by the fence, head on its paws and tail round its front,
+             with faint cream patches like butter melting unevenly on white toast (owner's description, 2026/12/10);
+             and a salt-and-pepper schnauzer that runs along the fence below the kite's ribbons, stops to sniff the
+             grass and sits facing the cat -->
+        <g class="cat" transform="translate(463 604.4) scale(1.55)" filter="url(#critter)">
+          <defs>
+            <radialGradient id="cat-fur" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fffefb"/><stop offset=".6" stop-color="#fbf8f1"/><stop offset="1" stop-color="#e9e3d6"/></radialGradient>
+            <radialGradient id="cat-fur-head" cx=".42" cy=".34" r=".75"><stop offset="0" stop-color="#fffefb"/><stop offset=".7" stop-color="#fcf9f3"/><stop offset="1" stop-color="#ece6da"/></radialGradient>
+            <filter id="cat-melt" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".32"/></filter>
+            <linearGradient id="cat-tail-fur" gradientUnits="userSpaceOnUse" x1="-7.6" y1="0" x2=".6" y2="0"><stop offset=".38" stop-color="#fcfaf4"/><stop offset=".55" stop-color="#f8eed2"/><stop offset=".66" stop-color="#fbf5e5"/><stop offset=".86" stop-color="#f5e7bf"/></linearGradient>
+            <clipPath id="cat-body-clip"><path d="M2.8 2.8 L-5.2 2.8 C-7.4 2.8 -8.5 1.3 -8.4 -.6 C-8.3 -3.4 -6.2 -5.5 -3.2 -5.7 C-.6 -5.9 1.6 -5 2.8 -3.4 C3.6 -2.3 3.9 -.6 3.8 1 C3.7 2 3.4 2.8 2.8 2.8Z"/></clipPath>
+            <clipPath id="cat-head-clip"><path d="M1.9 -.4 C1.8 -2.7 3.3 -3.7 4.8 -3.7 C6.4 -3.7 7.8 -2.7 7.8 -.5 C7.8 1.3 6.5 2.1 4.8 2.1 C3.1 2.1 1.9 1.3 1.9 -.4Z"/></clipPath>
+          </defs>
+          <ellipse cx="-.8" cy="3.1" rx="10.2" ry="1.9" fill="#3c4a22" fill-opacity=".3"/>
           <g class="cat-breath">
-            <path d="M-7.6 .6 Q-7.9 -4.6 -2 -5.5 Q4.6 -6.1 6.9 -2.2 Q8.2 1.3 5 2.6 L-5 2.8 Q-7.4 2.4 -7.6 .6Z" fill="#fbf9f4" stroke="#8f8472" stroke-width=".45"/>
-            <path d="M-7.3 .9 Q-3 2.3 5.7 2.1 Q4.7 2.9 3.6 2.8 L-5 2.9 Q-7 2.5 -7.3 .9Z" fill="#dcd8cc"/>
-            <path d="M-4.6 -4.8 Q-1 -5.6 2.4 -4.9" fill="none" stroke="#ece7dd" stroke-width=".7"/>
-            <path d="M2.9 -1.4 L3.5 -4.3 L5 -2.1Z M5.1 -2.2 L6.7 -4.1 L7 -1.5Z" fill="#fbf9f4" stroke="#8f8472" stroke-width=".38" stroke-linejoin="round"/>
-            <path d="M3.5 -3.4 L4.3 -2.2 L3.6 -2.1Z M6.3 -3.2 L6.6 -1.9 L6 -2Z" fill="#e8aea4"/>
-            <ellipse cx="5" cy=".1" rx="2.6" ry="2.2" fill="#fcfaf6" stroke="#8f8472" stroke-width=".38"/>
-            <path d="M3.9 .1 Q4.4 .6 4.9 .1 M5.5 .1 Q6 .6 6.5 .1" fill="none" stroke="#5e574c" stroke-width=".32" stroke-linecap="round"/>
-            <circle cx="5.2" cy="1" r=".3" fill="#d58f89"/>
+            <path d="M2.8 2.8 L-5.2 2.8 C-7.4 2.8 -8.5 1.3 -8.4 -.6 C-8.3 -3.4 -6.2 -5.5 -3.2 -5.7 C-.6 -5.9 1.6 -5 2.8 -3.4 C3.6 -2.3 3.9 -.6 3.8 1 C3.7 2 3.4 2.8 2.8 2.8Z" fill="url(#cat-fur)" stroke="#9a8d77" stroke-width=".42"/>
+            <g clip-path="url(#cat-body-clip)">
+              <g filter="url(#cat-melt)">
+                <path d="M-6.6 -3.6 C-6.2 -5.2 -4.4 -5.6 -2.8 -5.3 C-1.6 -5.6 .2 -5.5 .9 -4.7 C1.3 -4.1 .6 -3.7 -.3 -3.9 C-1 -3.6 -1.4 -2.4 -2.2 -2.5 C-2.9 -2.6 -2.8 -3.4 -3.6 -3.3 C-4.4 -3.2 -4.6 -1.7 -5.4 -1.8 C-6.3 -1.9 -6.9 -2.6 -6.6 -3.6Z" fill="#f2dfa6" fill-opacity=".52"/>
+                <path d="M-5.2 -4.1 C-4.6 -4.9 -3.4 -4.9 -2.6 -4.6 C-1.9 -4.3 -2.4 -3.7 -3.1 -3.8 C-3.8 -3.7 -4.4 -3.3 -4.9 -3.5 C-5.3 -3.6 -5.4 -3.9 -5.2 -4.1Z" fill="#ebcf85" fill-opacity=".36"/>
+                <ellipse cx="-.2" cy="-1.9" rx=".55" ry=".4" fill="#f3e2ae" fill-opacity=".39"/>
+              </g>
+              <path d="M-8.6 1.4 C-5 2.3 -1 2.5 3.9 2 L3.9 3 L-8.6 3Z" fill="#e4ddcf" fill-opacity=".8"/>
+              <path d="M-6.8 1.9 Q-7.2 -1.4 -4.4 -2.3 Q-2.4 -2.8 -1.6 -1" fill="none" stroke="#c9bfab" stroke-width=".3" stroke-linecap="round"/>
+              <ellipse cx="2.6" cy="-.6" rx="1.5" ry="2.6" fill="#ddd5c6" fill-opacity=".45" filter="url(#cat-melt)"/>
+            </g>
+            <ellipse cx="3.2" cy="2.25" rx="1.2" ry=".72" fill="#fdfbf6" stroke="#9a8d77" stroke-width=".36"/>
+            <ellipse cx="5.8" cy="2.35" rx="1.2" ry=".72" fill="#fdfbf6" stroke="#9a8d77" stroke-width=".36"/>
+            <path d="M2.5 -2.4 L2.6 -5 Q2.7 -5.4 3.1 -5.1 L4.4 -3.6Z" fill="#f8efd4" stroke="#9a8d77" stroke-width=".36" stroke-linejoin="round"/>
+            <path d="M5.6 -3.6 L6.9 -5 Q7.3 -5.3 7.4 -4.9 L7.5 -2.4Z" fill="#fdfbf6" stroke="#9a8d77" stroke-width=".36" stroke-linejoin="round"/>
+            <path d="M2.9 -3.2 L3 -4.5 L3.9 -3.6Z M6.2 -3.6 L7 -4.4 L7.1 -3.1Z" fill="#efb3a9"/>
+            <path d="M1.9 -.4 C1.8 -2.7 3.3 -3.7 4.8 -3.7 C6.4 -3.7 7.8 -2.7 7.8 -.5 C7.8 1.3 6.5 2.1 4.8 2.1 C3.1 2.1 1.9 1.3 1.9 -.4Z" fill="url(#cat-fur-head)" stroke="#9a8d77" stroke-width=".4"/>
+            <g clip-path="url(#cat-head-clip)">
+              <g filter="url(#cat-melt)">
+                <path d="M3 -3.1 C3.4 -3.8 5 -3.9 5.9 -3.5 C6.5 -3.2 6.2 -2.7 5.6 -2.8 C5.3 -2.4 5.4 -1.6 5 -1.6 C4.6 -1.6 4.7 -2.4 4.3 -2.6 C3.8 -2.5 3.5 -2 3.1 -2.2 C2.7 -2.4 2.7 -2.8 3 -3.1Z" fill="#f2dfa6" fill-opacity=".55"/>
+                <path d="M3.8 -3.3 C4.3 -3.6 5.1 -3.6 5.4 -3.3 C5.1 -3 4.4 -3 3.8 -3.3Z" fill="#ebcf85" fill-opacity=".33"/>
+              </g>
+            </g>
+            <ellipse cx="3.1" cy=".55" rx=".65" ry=".38" fill="#f2b0a6" fill-opacity=".58"/>
+            <ellipse cx="6.75" cy=".55" rx=".65" ry=".38" fill="#f2b0a6" fill-opacity=".58"/>
+            <path d="M3.1 -.62 Q3.72 0 4.34 -.62 M5.46 -.62 Q6.08 0 6.7 -.62" fill="none" stroke="#5a5146" stroke-width=".36" stroke-linecap="round"/>
+            <path d="M4.68 .22 L5.32 .22 L5 .66Z" fill="#df8f86" stroke="#df8f86" stroke-width=".12" stroke-linejoin="round"/>
+            <path d="M4.4 .95 Q4.7 1.25 5 .95 Q5.3 1.25 5.6 .95" fill="none" stroke="#8a7e6e" stroke-width=".22" stroke-linecap="round"/>
           </g>
+          <path d="M-7.6 1.4 C-8.6 2.9 -6.8 3.6 -4.6 3.45 C-2.4 3.3 -.6 3.4 .6 3.1" fill="none" stroke="#9a8d77" stroke-width="2.1" stroke-linecap="round"/>
+          <g class="cat-tail">
+            <path d="M.6 3.1 C1.5 2.9 2.1 2.4 2.2 1.6" fill="none" stroke="#9a8d77" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M.6 3.1 C1.5 2.9 2.1 2.4 2.2 1.6" fill="none" stroke="#f5e7bf" stroke-width="1.4" stroke-linecap="round"/>
+          </g>
+          <path d="M-7.6 1.4 C-8.6 2.9 -6.8 3.6 -4.6 3.45 C-2.4 3.3 -.6 3.4 .6 3.1" fill="none" stroke="url(#cat-tail-fur)" stroke-width="1.4" stroke-linecap="round"/>
+        </g>
+          <path d="M-7.6 1.4 C-8.6 2.9 -6.8 3.6 -4.6 3.45 C-2.4 3.3 -.6 3.4 .6 3.1" fill="none" stroke="#fcfaf4" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M-2.2 3.36 C-1 3.32 0 3.3 .6 3.1" fill="none" stroke="#f2dfa6" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M-5.6 3.42 C-5 3.44 -4.4 3.43 -3.9 3.4" fill="none" stroke="#f3e2ae" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/>
         </g>
         <g class="dog-run" filter="url(#critter)">
           <ellipse cx="0" cy=".3" rx="7.2" ry="1.5" fill="#3c4a22" fill-opacity=".28"/>
