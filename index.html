@@ -80,6 +80,14 @@ body.open .cartouche,body.open .colophon{opacity:0}
 .cartouche .rule{width:64px;height:1px;background:var(--sand-deep);margin:10px 0 8px;opacity:.8}
 .cartouche .range{font-size:clamp(11px,.95vw,13px);color:#4f5a53;letter-spacing:.08em;text-shadow:0 0 8px rgba(247,243,234,.95)}
 .cartouche .range span{display:block;line-height:1.55}
+/* on wider screens (not phones, upright or sideways) the title and subtitle grow with the painting, whose width is
+   min(100vw, 100vh*16/9), instead of stopping at 46px and 15px, and are never smaller than before. The title's line is
+   tightened and the cartouche sits a little higher, so the subtitle keeps clear of The Remembering Woods' label */
+@media (min-width: 761px) and (min-height: 541px){
+  .cartouche{top:calc(clamp(14px,2.2vh,28px) + env(safe-area-inset-top,0px))}
+  .cartouche h1{font-size:max(clamp(26px,3.4vw,46px),calc(min(100vw,100vh*16/9)*.04));line-height:1.02}
+  .cartouche .sub{font-size:max(clamp(13px,1.1vw,15px),calc(min(100vw,100vh*16/9)*.0133))}
+}
 /* colophon: the copyright line, centred at the bottom; it steps aside (fades) while a panel is open, since the painting
    then glides beneath it. Quiet, and never takes a click */
 .colophon{position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap;
