@@ -28,11 +28,12 @@
   --mist:#a9bcc6; --mist-deep:#7f97a5; --mist-pale:#d6e0e3;
   --sand:#d8c3a0; --sand-deep:#b89b72; --gold:#a4864f; --gold-soft:#e2d3a6;
   --tag:rgba(247,243,234,.9); --tag-line:rgba(164,134,79,.45); --glow:rgba(255,249,232,.42);
-  /* margin colours sampled from the painting's own four edges, so a window of any shape is filled without cropping or altering the image */
+  /* margin colours sampled from the painting's own four edges, so a window of any shape is filled without cropping or altering the image;
+     left and right, each row's average across the outer 8%, smoothed down the height (scripts/margins/edge-colours.py) */
   --edge-t:linear-gradient(90deg,#acbdc7 6%,#c8d0cd 19%,#c3cdcd 31%,#b4c5c8 44%,#c4cece 56%,#c0c8c8 69%,#afbfc4 81%,#acbfc9 94%);
   --edge-b:linear-gradient(90deg,#b8c3c4 6%,#ddd6cb 19%,#bfc5c0 31%,#799aa2 44%,#7d9da5 56%,#82a1a7 69%,#8fa7a9 81%,#a0b6b9 94%);
-  --edge-l:linear-gradient(180deg,#94b4cb 6%,#b3c9d5 19%,#91b3c5 31%,#7fa8bb 44%,#7da7b5 56%,#77a2b5 69%,#76a0b2 81%,#76a1b5 94%);
-  --edge-r:linear-gradient(180deg,#99b9cd 6%,#d3d7d8 19%,#93b3c2 31%,#84abbb 44%,#8fb0bb 56%,#87a9b4 69%,#88acb8 81%,#7ca5b3 94%);
+  --edge-l:linear-gradient(180deg,#98b3c5 0%,#99b4c5 2.5%,#9eb7c6 5%,#a4bbc8 7.5%,#a7bdc9 10%,#a9bfca 12.5%,#acc1cb 15%,#b0c4cd 17.5%,#b9c9cf 20%,#c2cdd0 22.5%,#becacd 25%,#abbfc6 27.5%,#95b3be 30%,#88abba 32.5%,#82a8b7 35%,#80a6b6 37.5%,#7ea5b5 40%,#7ea4b4 42.5%,#7ea5b3 45%,#80a6b3 47.5%,#83a8b4 50%,#87abb5 52.5%,#89acb5 55%,#89acb6 57.5%,#88aab5 60%,#82a7b3 62.5%,#7ba2b1 65%,#78a0b0 67.5%,#79a1b0 70%,#7ca2b1 72.5%,#7ea3b1 75%,#7da2b0 77.5%,#7da2b0 80%,#83a6b2 82.5%,#8dacb7 85%,#91afb9 87.5%,#8fadb8 90%,#8eadb8 92.5%,#94b0ba 95%,#9db5bd 97.5%,#a1b7be 100%);
+  --edge-r:linear-gradient(180deg,#a6bdcb 0%,#aabfcb 2.5%,#b1c4cd 5%,#b8c8cf 7.5%,#b9cacf 10%,#b8c9ce 12.5%,#bccbcf 15%,#c6cfd0 17.5%,#d2d5d3 20%,#d6d6d3 22.5%,#cad0cf 25%,#b2c3c8 27.5%,#9eb7c0 30%,#93b1bc 32.5%,#8fafba 35%,#8cadb9 37.5%,#8bacb8 40%,#8bacb7 42.5%,#8aacb7 45%,#89abb6 47.5%,#8aacb6 50%,#8dadb6 52.5%,#8eaeb6 55%,#8dadb5 57.5%,#8dacb4 60%,#8dacb4 62.5%,#8dabb4 65%,#8aa9b2 67.5%,#83a5af 70%,#7fa3ae 72.5%,#83a5b0 75%,#89a9b3 77.5%,#90afb8 80%,#98b4bc 82.5%,#9ab5bd 85%,#94b1b9 87.5%,#8dacb5 90%,#88a9b2 92.5%,#89aab2 95%,#8eadb4 97.5%,#91afb6 100%);
   /* above and below, the edge colours settle within 56px into one calm sky and one calm sea tone (averages of those edges), so no streaks run off the picture */
   --fade-t:linear-gradient(to top,transparent,#b9c6ca 56px,#c3ced1);
   --fade-b:linear-gradient(to bottom,transparent,#9fb2b4 56px,#8da4ab);
@@ -54,6 +55,32 @@ button{font:inherit;color:inherit}
   background:var(--fade-t) 0 calc(50vh - var(--my))/100% var(--my) no-repeat,var(--fade-b) 0 calc(50vh + var(--ph))/100% var(--my) no-repeat,
     var(--edge-t) 50vw 0/100cqw 50vh no-repeat,var(--edge-b) 50vw calc(50vh + var(--ph))/100cqw 50vh no-repeat,
     var(--edge-l) 0 50vh/50vw var(--ph) no-repeat,var(--edge-r) calc(50vw + 100cqw) 50vh/50vw var(--ph) no-repeat,var(--paper)}
+/* beside the painting, its outer strip (8% of its width: only sky, cloud and sea) carries on in mirror image, so a cloud
+   the frame cuts continues instead of stopping. It softens with distance in three layers, sharp, then more and more
+   blurred, and settles into --edge-l and --edge-r (each row's average across that strip). src/app.js lends the painting,
+   so the file holds no second copy; the painting itself is untouched. Each layer starts 2cqw in under the painting, so
+   the blur is even across the seam. Phones scroll the painting sideways and show no side margins, so they leave it out */
+.ext{position:absolute;top:0;bottom:0;width:20cqw;pointer-events:none}
+.ext-r{left:98cqw}
+.ext-l{right:98cqw}
+.ext i{position:absolute;top:0;bottom:0}
+.ext-r i{left:0}
+.ext-l i{right:0}
+.ext i::before,.ext i::after{content:"";position:absolute;top:0;bottom:0}
+.ext i::after{left:0;right:0}
+.ext-r i::after{background:var(--art,none) -98cqw 0/100cqw 100% no-repeat,var(--edge-r) 10cqw 0/10cqw 100% no-repeat}
+.ext-r i::before{left:2cqw;width:8cqw;background:var(--art,none) right 0/100cqw 100% no-repeat;transform:scaleX(-1);z-index:1}
+.ext-l i::after{background:var(--art,none) right -98cqw top 0/100cqw 100% no-repeat,var(--edge-l) right 10cqw top 0/10cqw 100% no-repeat}
+.ext-l i::before{right:2cqw;width:8cqw;background:var(--art,none) left 0/100cqw 100% no-repeat;transform:scaleX(-1);z-index:1}
+.ext .x1{width:6cqw}
+.ext-r .x1{-webkit-mask:linear-gradient(to right,#000 3.5cqw,rgba(0,0,0,.84) 4cqw,rgba(0,0,0,.5) 4.5cqw,rgba(0,0,0,.16) 5cqw,transparent 5.5cqw);mask:linear-gradient(to right,#000 3.5cqw,rgba(0,0,0,.84) 4cqw,rgba(0,0,0,.5) 4.5cqw,rgba(0,0,0,.16) 5cqw,transparent 5.5cqw)}
+.ext-l .x1{-webkit-mask:linear-gradient(to left,#000 3.5cqw,rgba(0,0,0,.84) 4cqw,rgba(0,0,0,.5) 4.5cqw,rgba(0,0,0,.16) 5cqw,transparent 5.5cqw);mask:linear-gradient(to left,#000 3.5cqw,rgba(0,0,0,.84) 4cqw,rgba(0,0,0,.5) 4.5cqw,rgba(0,0,0,.16) 5cqw,transparent 5.5cqw)}
+.ext .x2{width:11cqw;filter:blur(0.35cqw)}
+.ext-r .x2{-webkit-mask:linear-gradient(to right,#000 5cqw,rgba(0,0,0,.84) 5.875cqw,rgba(0,0,0,.5) 6.75cqw,rgba(0,0,0,.16) 7.625cqw,transparent 8.5cqw);mask:linear-gradient(to right,#000 5cqw,rgba(0,0,0,.84) 5.875cqw,rgba(0,0,0,.5) 6.75cqw,rgba(0,0,0,.16) 7.625cqw,transparent 8.5cqw)}
+.ext-l .x2{-webkit-mask:linear-gradient(to left,#000 5cqw,rgba(0,0,0,.84) 5.875cqw,rgba(0,0,0,.5) 6.75cqw,rgba(0,0,0,.16) 7.625cqw,transparent 8.5cqw);mask:linear-gradient(to left,#000 5cqw,rgba(0,0,0,.84) 5.875cqw,rgba(0,0,0,.5) 6.75cqw,rgba(0,0,0,.16) 7.625cqw,transparent 8.5cqw)}
+.ext .x3{width:20cqw;filter:blur(1.2cqw)}
+.ext-r .x3{-webkit-mask:linear-gradient(to right,#000 7.5cqw,rgba(0,0,0,.84) 9.125cqw,rgba(0,0,0,.5) 10.75cqw,rgba(0,0,0,.16) 12.375cqw,transparent 14cqw);mask:linear-gradient(to right,#000 7.5cqw,rgba(0,0,0,.84) 9.125cqw,rgba(0,0,0,.5) 10.75cqw,rgba(0,0,0,.16) 12.375cqw,transparent 14cqw)}
+.ext-l .x3{-webkit-mask:linear-gradient(to left,#000 7.5cqw,rgba(0,0,0,.84) 9.125cqw,rgba(0,0,0,.5) 10.75cqw,rgba(0,0,0,.16) 12.375cqw,transparent 14cqw);mask:linear-gradient(to left,#000 7.5cqw,rgba(0,0,0,.84) 9.125cqw,rgba(0,0,0,.5) 10.75cqw,rgba(0,0,0,.16) 12.375cqw,transparent 14cqw)}
 .plate{position:relative;flex:none;aspect-ratio:1824/1026;width:min(100vw,calc(100vh*16/9));width:min(100cqw,calc(100cqh*16/9));container-type:inline-size}
 /* the camera: opening a place glides the painting (a little closer) so that place sits in the middle of the free space,
    left of the panel (on phones, the strip above it); closing glides back to the whole island. Set by src/app.js.
@@ -382,6 +409,7 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
   .stage::-webkit-scrollbar{display:none}
   /* svh: the height with the browser bars showing, so the painting never slides up under the title */
   .plate{height:min(64vh,600px);height:min(64svh,600px);width:auto}
+  .ext{display:none}
   .edges{display:block;position:absolute;left:0;right:0;top:-50vh;bottom:-50vh;pointer-events:none;
     background:var(--fade-t) top/100% 50vh no-repeat,var(--fade-b) bottom/100% 50vh no-repeat,
       var(--edge-t) top/100% 50% no-repeat,var(--edge-b) bottom/100% 50% no-repeat}
@@ -401,6 +429,8 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
 <div class="stage" id="stage">
   <div class="plate" id="plate">
     <div class="edges" aria-hidden="true"></div>
+    <div class="ext ext-l" aria-hidden="true"><i class="x3"></i><i class="x2"></i><i class="x1"></i></div>
+    <div class="ext ext-r" aria-hidden="true"><i class="x3"></i><i class="x2"></i><i class="x1"></i></div>
     <img src="island-v2.webp" width="1824" height="1026" draggable="false" alt="The Meander 島嶼插畫：北方山頂的城堡、東北海岸的燈塔、中央湖泊與湖畔工作室、東邊河道上的石橋、南方碼頭與帆船、西南的風箏草地、西北的森林老屋，以及外海霧中的小島。">
     <div class="kite" id="kite" aria-hidden="true"><span class="k-tail"></span><span class="k-body"></span></div>
     <div class="boat" id="boat-harbour" aria-hidden="true"><span></span></div>
@@ -464,7 +494,22 @@ h3{font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--sage-deep);ma
         <radialGradient id="winG"><stop offset="0" stop-color="#fff0c4" stop-opacity=".95"/><stop offset=".5" stop-color="#ffd27a" stop-opacity=".5"/><stop offset="1" stop-color="#ffc35c" stop-opacity="0"/></radialGradient>
         <filter id="pierSoft" filterUnits="userSpaceOnUse" x="820" y="515" width="200" height="85"><feGaussianBlur stdDeviation=".5"/></filter>
         <mask id="pierMask" maskUnits="userSpaceOnUse" x="820" y="515" width="200" height="85"><rect x="820" y="515" width="200" height="85" fill="#fff"/><g fill="#000" filter="url(#pierSoft)"><rect x="837.4" y="525" width="5.2" height="25.6"/><rect x="863.4" y="529.5" width="5.2" height="25.6"/><rect x="887.4" y="534" width="5.2" height="25.6"/><rect x="911.9" y="539" width="5.2" height="25.6"/><rect x="936.4" y="543" width="5.2" height="25.6"/><rect x="959.9" y="547" width="5.2" height="25.6"/><rect x="983.4" y="552" width="5.2" height="25.6"/><rect x="998.4" y="555" width="5.2" height="25.6"/></g></mask>
+        <!-- the lit cloud right of the beam (the .lit group below): its own colours row by row (scripts/lit-cloud/cloud-colours.py),
+             a fade towards the right, shorter above the beam and longer along it, kept inside the painting's top and right edges -->
+        <linearGradient id="litC" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="224"><stop offset="0.0000" stop-color="#c2c8c9"/><stop offset="0.0357" stop-color="#c5c9c7"/><stop offset="0.0714" stop-color="#dfd9cf"/><stop offset="0.1071" stop-color="#f2e4d3"/><stop offset="0.1429" stop-color="#f8e8d4"/><stop offset="0.1786" stop-color="#f9e9d4"/><stop offset="0.2143" stop-color="#fae9d5"/><stop offset="0.2500" stop-color="#fbead7"/><stop offset="0.2857" stop-color="#f8e7d3"/><stop offset="0.3214" stop-color="#fae8d5"/><stop offset="0.3571" stop-color="#f8e8d6"/><stop offset="0.3929" stop-color="#f7e8d5"/><stop offset="0.4286" stop-color="#f7e8d4"/><stop offset="0.4643" stop-color="#f3e4d1"/><stop offset="0.5000" stop-color="#ede0cf"/><stop offset="0.5357" stop-color="#eadfcf"/><stop offset="0.5714" stop-color="#e5dbcb"/><stop offset="0.6071" stop-color="#e0d7c8"/><stop offset="0.6429" stop-color="#ddd6c7"/><stop offset="0.6786" stop-color="#ddd9cb"/><stop offset="0.7143" stop-color="#dcd8cb"/><stop offset="0.7500" stop-color="#d9d6cb"/><stop offset="0.7857" stop-color="#cfd0c9"/><stop offset="0.8214" stop-color="#d3d3cd"/><stop offset="0.8571" stop-color="#cfcfc9"/><stop offset="0.8929" stop-color="#d8d7cf"/><stop offset="0.9286" stop-color="#e0dad1"/><stop offset="0.9643" stop-color="#e3dad0"/><stop offset="1.0000" stop-color="#e5dccf"/></linearGradient>
+        <linearGradient id="litFc" gradientUnits="userSpaceOnUse" x1="1683" x2="1798" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".18" stop-color="#fff" stop-opacity=".61"/><stop offset=".42" stop-color="#fff" stop-opacity=".36"/><stop offset=".7" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="litFb" gradientUnits="userSpaceOnUse" x1="1683" x2="1848" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".18" stop-color="#fff" stop-opacity=".61"/><stop offset=".42" stop-color="#fff" stop-opacity=".36"/><stop offset=".7" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <mask id="litMc" maskUnits="userSpaceOnUse" x="1600" y="0" width="224" height="260"><rect x="1600" y="0" width="224" height="260" fill="url(#litFc)"/></mask>
+        <mask id="litMb" maskUnits="userSpaceOnUse" x="1600" y="0" width="224" height="260"><rect x="1600" y="0" width="224" height="260" fill="url(#litFb)"/></mask>
+        <filter id="litBlur" filterUnits="userSpaceOnUse" x="1600" y="0" width="224" height="260"><feGaussianBlur stdDeviation="4"/></filter>
       </defs>
+      <!-- the lit cloud right of the lighthouse beam: in the painting its right side is a straight vertical line, from the top down
+           to the beam. A haze in that cloud's own colours carries the cloud and the beam on past the line and lets them fade into
+           the sky. Drawn above the painting at the owner's request (2026/12/19); the painting itself is not changed -->
+      <g class="lit" pointer-events="none" filter="url(#litBlur)">
+        <path d="M1664 0 L1683 16 L1683 90 L1824 67.8 L1824 0Z" fill="url(#litC)" mask="url(#litMc)"/>
+        <path d="M1683 90 L1824 67.8 L1824 224.9 L1683 200Z" fill="url(#litC)" mask="url(#litMb)"/>
+      </g>
       <!-- ambient layer: rings spreading on open water below the lake's sailboat, light flickering softly at the lamp and along the
            painted beam, fog streaming round the islet, haze drifting over the painted valley fog below the Citadel -->
       <g class="ambient">
@@ -717,8 +762,9 @@ REGIONS.forEach(r=>{
 
 /* labels and hotspots */
 const $=id=>document.getElementById(id);
-/* the kite, boat and flag layers show the painting itself: point them at the image the page already loaded (no second copy in the file) */
-const art=document.querySelector("#plate > img"), moving=document.querySelectorAll(".kite,.boat,.flag");
+/* the kite, boat and flag layers and the mirrored margins show the painting itself: point them at the image the page
+   already loaded (no second copy in the file) */
+const art=document.querySelector("#plate > img"), moving=document.querySelectorAll(".kite,.boat,.flag,.ext");
 const lendArt=()=>{ if(art.naturalWidth) moving.forEach(e=>e.style.setProperty("--art",`url("${art.currentSrc||art.src}")`)); };
 art.complete?lendArt():art.addEventListener("load",lendArt,{once:true});
 document.querySelectorAll("[data-count]").forEach(t=>{ t.textContent=byId[t.dataset.count].sessions.length+" sessions"; });
